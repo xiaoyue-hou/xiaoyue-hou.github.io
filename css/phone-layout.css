@@ -1,0 +1,54 @@
+/* Phone reading layout. Desktop theme stays unchanged. */
+.blog-view-switch {
+  position: fixed; z-index: 950;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: scale(var(--blog-view-scale, 1));
+  transform-origin: bottom left;
+  min-height: 44px; padding: 0 14px;
+  border: 1px solid #b2d7c4; border-radius: 24px;
+  background: #123d35; color: #fff;
+  box-shadow: 0 2px 9px #142b2b45;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  white-space: nowrap; cursor: pointer;
+}
+.blog-view-switch[hidden], .blog-phone-toc { display: none; }
+.blog-view-switch:focus-visible, .blog-phone-toc summary:focus-visible {
+  outline: 3px solid #42b983; outline-offset: 3px;
+}
+
+@media screen and (max-width: 992px) {
+  html:not([data-blog-view="desktop"]) #toc-aside,
+  html:not([data-blog-view="desktop"]) #floating-toc-btn { display: none !important; }
+  html:not([data-blog-view="desktop"]) .blog-phone-toc {
+    display: block; position: relative; z-index: 1;
+    margin: 0 0 1.2rem; padding: 0 .9rem;
+    border: 1px solid #cde0da; border-radius: 8px;
+  }
+  .blog-phone-toc summary { padding-block: .8rem; cursor: pointer; scroll-margin-top: 72px; }
+  .blog-phone-toc a { scroll-margin-top: 72px; }
+  #articleContent :is(h2,h3,h4)::before { pointer-events: none; }
+  .blog-phone-toc ol { padding-inline-start: 1.55rem; margin: 0 0 .85rem; }
+  .blog-phone-toc a { display: block; padding-block: .35rem; overflow-wrap: anywhere; }
+  html:not([data-blog-view="desktop"]) #articleContent {
+    font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere;
+  }
+  html:not([data-blog-view="desktop"]) #articleContent p { line-height: 1.75; }
+  html:not([data-blog-view="desktop"]) #articleContent img {
+    max-width: 100% !important; height: auto;
+  }
+  html:not([data-blog-view="desktop"]) #articleContent pre,
+  html:not([data-blog-view="desktop"]) #articleContent table {
+    display: block; max-width: 100%; overflow-x: auto;
+  }
+  html:not([data-blog-view="desktop"]) #articleContent :is(figure, iframe, video) { max-width: 100%; }
+  html:not([data-blog-view="desktop"]) #articleContent figure { margin-inline: 0; }
+  html:not([data-blog-view="desktop"]) #articleContent .katex-display { overflow: auto hidden; }
+  html:not([data-blog-view="desktop"]) .page-footer { padding-bottom: 65px; }
+}
+@media screen and (max-width: 600px) {
+  html:not([data-blog-view="desktop"]) #artDetail .article-card-content { padding: 0 16px 20px; }
+  html:not([data-blog-view="desktop"]) #articleContent { font-size: max(16px, 1rem); }
+  html:not([data-blog-view="desktop"]) .post-cover .post-title { font-size: clamp(1.35rem, 5.5vw, 1.85rem); }
+  html:not([data-blog-view="desktop"]) .bg-cover.post-cover { min-height: 0; padding: 4.8rem 0 4.7rem; }
+}
