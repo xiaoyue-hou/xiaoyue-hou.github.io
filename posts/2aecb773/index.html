@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="keywords" content="2025-Building morphologies of the USA structures database; a gauntlet feature set, 猴猴猴">
-    <meta name="description" content="">
+    <meta name="description" content="同样形状的建筑轮廓放大一倍，有的形态指标会减半，有的保持不变。美国建筑形态数据集用这个差别说明，一张轮廓能用来比较什么。">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="/js/phone-layout.js?v=1"></script>
@@ -434,79 +434,35 @@
 
         <div class="card-content article-card-content">
             <div id="articleContent">
-                <style id="paper-figure-layout">#articleContent img { display: block; margin: 1.25rem auto; max-width: 100%; max-height: 750px; height: auto; } .post-title { overflow-wrap: anywhere; }</style>
+<style id="paper-figure-layout">#articleContent img {display:block;margin:1.25rem auto;max-width:100%;height:auto;} .post-title {overflow-wrap:anywhere;}</style>
 
-<h2 id="一张屋顶轮廓，能告诉我们什么？"><a href="#一张屋顶轮廓，能告诉我们什么？" class="headerlink" title="一张屋顶轮廓，能告诉我们什么？"></a>一张屋顶轮廓，能告诉我们什么？</h2><p>两个轮廓都是等边三角形，大的边长恰好是小的两倍。如果把周长除以面积，小的会显得更“复杂”；换成一个不随尺寸变化的圆度指标，它俩就一样了。再假设影像把旁边的网球场画成了一栋楼，连真正建筑的邻居统计也会变。<strong>形态表测量的是描出来的几何，不是建筑及其用途的完整真相。</strong></p>
-<p><strong>论文名片｜</strong>Taylor Hauser、Clinton Stipek、Nagendra Singh、Jessica Moehl，<em>Building morphologies of the USA structures database; a gauntlet feature set</em>，<em>Scientific Data</em>，2025 年 11 月 7 日，12：1758。<a target="_blank" rel="noopener" href="https://doi.org/10.1038/s41597-025-05925-6">DOI：10.1038/s41597-025-05925-6</a>；<a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12594823/">正式全文（PMC）</a>。这是一篇数据描述论文，不是楼高预测模型的评测论文。</p>
-<p>Gauntlet 把美国及领地的 131,811,954 条建筑足迹变成一张形态表，每条记录有 65 个形态字段。它能描述一个轮廓的紧凑程度，也能描述它周边的质心格局；不能直接测量楼高、实际用途、居住者或人流。这个区别决定了该拿哪些字段做特征、哪些字段当标签。</p>
-<h2 id="先分清表格记录、源数据库和标签"><a href="#先分清表格记录、源数据库和标签" class="headerlink" title="先分清表格记录、源数据库和标签"></a>先分清表格记录、源数据库和标签</h2><p>建筑足迹是地面平面上的多边形表示。一行对应 USA Structures 的一条足迹记录；连排建筑可能被合在一个多边形里。因此 1.318 亿条是发布表的记录数，不宜直接理解为逐栋实地核验过的楼栋数。</p>
-<p>论文使用的是 <strong>Figshare 上固定的 USA Structures 快照</strong>。作者指出，FEMA 门户和 Esri Living Atlas 的记录可能随更新而变化。Gauntlet 的 56 份压缩 CSV 按州及领地分发，论文报告合计约 142 GB。表有 69 列：一个唯一标识 uuid、三个继承自原库的标签、65 个从足迹计算的形态特征。CSV 不带几何；需要空间连接时，应先核对源版本，再通过 uuid 与原库连接。流程里的州内临时编号不是这个公开跨表键。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/2aecb773/fig1.png" alt="原论文图 1"></p>
-<p>图 1｜按字母从左下的输入地理数据库读起，经过投影辅助字段、质心邻域与分块计算，最后导出带 uuid 的形态表。颜色标出不同工具环节，而非数据质量等级。 来源：原论文图 1。</p>
-<div class="table-container">
-<table>
-<thead>
-<tr>
-<th>原库标签</th>
-<th style="text-align:right">非空记录数</th>
-<th>含义</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>occ_cls</td>
-<td style="text-align:right">125,883,323</td>
-<td>总体用途</td>
-</tr>
-<tr>
-<td>prim_occ</td>
-<td style="text-align:right">123,870,156</td>
-<td>细类用途</td>
-</tr>
-<tr>
-<td>height</td>
-<td style="text-align:right">31,926,267</td>
-<td>结构高度，单位米</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>表 4 的分母都是 131,811,954。同一行可以有形态却没有标签，高度仅覆盖约 24.2%。哥伦比亚特区高度非空为 61,069/64,701，南达科他是 7,379/629,348；美属萨摩亚、关岛、北马里亚纳和美属维尔京群岛都未提供非空高度标签。<strong>无标签不等于零米。</strong>把这些空值记成零，会把覆盖差异伪造为低矮建筑差异。</p>
-<h2 id="量轮廓时，先问指标是否混进了尺寸"><a href="#量轮廓时，先问指标是否混进了尺寸" class="headerlink" title="量轮廓时，先问指标是否混进了尺寸"></a>量轮廓时，先问指标是否混进了尺寸</h2><p>65 个字段分为 6 个几何量、8 个工程量和 51 个情境量。几何量直接量面积、轮廓长、顶点数量等；工程量把部分几何量组合成形状指标；情境量则把注意力移到周边。这里有一组容易踩坑的单位：sqft 与 sqmeters 是投影后的地表面积，shape_area、shape_length 及经纬度包围盒派生量沿用未投影坐标的单位。未经处理，不能把后者当平方米或米跨纬度比较。</p>
-<p>复杂度比是周长除以面积。假如形状不变、边长乘二，周长乘二、面积乘四，比值就减半。等周商 ipq 是面积乘 4π 后除以周长的平方，两个缩放效应抵消。圆的理论值为 1，正方形约为 0.785，图 3 的两个等边三角形都是 0.6046。要比较大小不同的相似轮廓究竟谁更紧凑，等周商比简单的周长面积比更容易解释；要比较面积或边界长度，则应选有实际单位的字段。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/2aecb773/fig3.png" alt="原论文图 3"></p>
-<p>图 3｜右侧三角形边长是左侧两倍，表 3 中复杂度比由 1.65 降至 0.82，而两者等周商都是 0.6046。 来源：原论文图 3。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/2aecb773/fig4.png" alt="原论文图 4"></p>
-<p>图 4｜左侧标等周商，右侧标同样五种轮廓的复杂度比。接近圆的轮廓在左边高、在右边低，两列不同量纲，不是互为倒数。 来源：原论文图 4。</p>
-<h2 id="量周边时，邻居和居民可不是一个词"><a href="#量周边时，邻居和居民可不是一个词" class="headerlink" title="量周边时，邻居和居民可不是一个词"></a>量周边时，邻居和居民可不是一个词</h2><p>51 个情境字段里，一个是最近另一栋足迹质心的距离 nnd；另外 50 个来自 50、100、250、500 和 1,000 米五个半径，每个半径十项。输入是点，不是整块多边形：只有质心落入扫描圆才参加窗口统计，计数也包含中心记录自己。于是 n_count_250 高表示附近有较多<strong>可见足迹质心</strong>，不表示居民多、门牌多或街道更热闹。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/2aecb773/fig2.png" alt="原论文图 2"></p>
-<p>图 2｜同一片足迹依次按复杂度比、等周商、250 米内质心数、50 米内面积变异系数着色。右下看建筑面积是否相近，左下看质心多少，不能互换；这些分档也不是全国分位数。 来源：原论文图 2。</p>
-<p>另一组字段刻画质心是否聚集、面积是否相近。最近邻指数拿观测距离与随机点格局的参考距离比较；图 5 把指数和强度并排，是为了说明点的排列不能用一个数包办。值得留意的是，论文以窗口面积除计数定义 ρ 后，式（16）给出的期望平均距离与式（17）的指数分母不一致。复现或解释具体发布数值时应核对所用代码版本与样本行，不能只照印刷公式认定 CSV 用了哪个分母。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/2aecb773/fig5.png" alt="原论文图 5"></p>
-<p>图 5｜红点是中心足迹质心，蓝点是邻居；左右用相同四种布局分别显示最近邻指数与强度，两个量的排序并不相同。 来源：原论文图 5。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/2aecb773/fig6.png" alt="原论文图 6"></p>
-<p>图 6｜四个窗口面积变异系数不同；面积全相同的两例都是 0，哪怕左上和右下纳入的对象数量不同。右下图形触及外框是正式原图的画法。 来源：原论文图 6。</p>
-<h2 id="抽样核对的是计算，不是每块屋顶的真值"><a href="#抽样核对的是计算，不是每块屋顶的真值" class="headerlink" title="抽样核对的是计算，不是每块屋顶的真值"></a>抽样核对的是计算，不是每块屋顶的真值</h2><p>作者从每州或领地抽取 10 条，住宅最多占一半，另用 QGIS 计算来核对投影与代码输出，相当于 56 个地区共约 560 条样本。论文报告这些核对符合预期，然后将同一套公式用于其余记录。这个检查不能排除全国范围内的漏检、误检、相连房屋被合并，或影像只画出屋顶的一部分。论文引用的得克萨斯和路易斯安那源数据 F1 约 0.926 属于另一项轮廓提取评估，不是这 65 个字段的全国精度。</p>
-<p>图 7 一上一下给了两种误差的传递路径。上排把网球场认成建筑，变化可能落在它旁边的真实建筑身上，因为邻域里凭空多了一个点。下排只画了建筑的一部分，变化同时进入该建筑的面积、顶点数和周围统计。两组案例说明机制，不提供全国误差率，不能用来给某个街区算一个统一的修正系数。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/2aecb773/fig7.png" alt="原论文图 7"></p>
-<p>图 7｜上排看误检 A 如何影响邻近的真足迹 B；下排对照同一建筑 A 的部分提取和较完整提取。对应论文表 6、7，不是四地区准确率地图。 来源：原论文图 7。</p>
-<h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><ul>
-<li>Gauntlet 为 USA Structures 的固定快照提供统一的二维形态和邻域字段，适合在清楚的单位、半径与版本之下进行建筑或区域层面的比较。</li>
-<li>高度和用途来自原库，覆盖率有明显地域差异。形态适合做预测输入，但本论文没有对缺失高度做全国补测，也不验证全国楼高预测精度。</li>
-<li>QGIS 抽样核对主要检验计算一致性；源影像的误检、漏检、合并和局部提取仍会传到形态字段。没有观测的人流和人口不能从质心数直接得出。</li>
-</ul>
-<h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>Gauntlet 把美国及领地 131,811,954 条建筑足迹写成 65 个统一的二维形态字段，让研究者可以分开比较轮廓的形状、大小和不同半径的建筑邻域。它的价值在于可连接的统一特征，而不是把一张轮廓直接变成建筑用途、楼高或人流真值。能否稳妥用于研究，取决于你是否对齐原库版本、挑对单位和窗口、处理高度标签的地域缺失，并用独立资料检查足迹质量。</p>
+<p>Hauser, T., Stipek, C., Singh, N. &amp; Moehl, J. (2025). Building morphologies of the USA structures database; a gauntlet feature set. <em>Scientific Data</em>, 12, 1758. <a href="https://doi.org/10.1038/s41597-025-05925-6">DOI</a></p>
+<h2 id="两座形状相同的建筑，哪一座轮廓更复杂？"><a href="#两座形状相同的建筑，哪一座轮廓更复杂？" class="headerlink" title="两座形状相同的建筑，哪一座轮廓更复杂？"></a>两座形状相同的建筑，哪一座轮廓更复杂？</h2><p>画两个等边三角形，让第二个的边长恰好是第一个的两倍。若用周长除以面积衡量轮廓复杂度，大三角形的得分会低一半；若用消除了尺寸影响的指标衡量紧凑程度，二者得分完全相同。形状没有变，数值却可以朝两个方向回答问题。</p>
+<p>Gauntlet 数据集为美国及其领地约 1.32 亿条建筑足迹计算了 65 个二维形态字段。有的描述轮廓本身，有的描述周边建筑的排列。这些字段共享同一张底图，因此底图多画了一栋建筑，真正的邻居也可能跟着改变得分。</p>
+<h2 id="先看清一行记录代表什么"><a href="#先看清一行记录代表什么" class="headerlink" title="先看清一行记录代表什么"></a>先看清一行记录代表什么</h2><p>建筑足迹（building footprint）是地图上勾出的建筑平面轮廓。数据集沿用 USA Structures 的固定版本，每一行对应一个轮廓标识。连排房屋可能被勾成一个多边形，因而记录数与实地逐栋清点的楼栋数可以不同。</p>
+<p>研究把 65 个计算字段与原库中的用途、高度等标签关联起来。发布表中只有约 24% 的记录有高度，且各地覆盖差异很大。一条记录可以有完整的平面面积和形状，但根本没有测过高度。若把空值填成零米，地方之间的数据覆盖差异就会被误读成建筑高矮差异。</p>
+<h2 id="什么时候应该把面积的影响消掉？"><a href="#什么时候应该把面积的影响消掉？" class="headerlink" title="什么时候应该把面积的影响消掉？"></a>什么时候应该把面积的影响消掉？</h2><p>三角形放大两倍后，周长乘二，面积乘四，周长与面积之比便减半。论文示例中的两个值为 1.65 和 0.82。另一项指标等周商（isoperimetric quotient）用 4π 乘面积，再除以周长平方。分子和分母同步放大四倍，两个三角形都得到约 0.605。</p>
+<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/2aecb773/fig3.png" alt="图 3"></p>
+<p>图 3｜比较左边的 ABC 和右边的 DEF：角度不变、边长加倍。用同一对形状计算两种指标，就能分辨哪一个还包含尺寸信息。</p>
+<p>如果要问大片仓储用地和小型民居在占地上有什么不同，面积本身就是答案的一部分。若问形状同样紧凑的大小建筑是否应被分在一起，就需要不会仅因尺寸改变而漂移的指标。</p>
+<h2 id="以建筑为中心画圈，圈内到底数了谁？"><a href="#以建筑为中心画圈，圈内到底数了谁？" class="headerlink" title="以建筑为中心画圈，圈内到底数了谁？"></a>以建筑为中心画圈，圈内到底数了谁？</h2><p>邻域字段在多个半径内计算。举例来说，250 米窗口所数的是质心落在圆内的建筑足迹，也包括中心记录。较大的厂房与较小的住宅各贡献一个质心，计数不能直接读作住户数或行人数。另一些字段比较质心之间的距离和建筑面积是否相近，分别补充了排列与大小的信息。</p>
+<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/2aecb773/fig2.png" alt="图 2"></p>
+<p>图 2｜四幅地图使用同一片建筑轮廓。上排比较周长面积比与等周商，下排分别按邻域内的质心数量和建筑面积变异着色。先找同一栋建筑，再看它换一套指标后是否仍突出。</p>
+<h2 id="网球场被认成一栋楼，错误会停在网球场里吗？"><a href="#网球场被认成一栋楼，错误会停在网球场里吗？" class="headerlink" title="网球场被认成一栋楼，错误会停在网球场里吗？"></a>网球场被认成一栋楼，错误会停在网球场里吗？</h2><p>图 7 上排是一个误检的例子。底图若把网球场当作建筑，旁边真建筑的轮廓本身仍可能正确，计算它的邻居数量时却已经多算一个点。下排的情形不同：只描出建筑的一部分，面积和轮廓会先出错，再影响附近建筑的邻域统计。</p>
+<p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/2aecb773/fig7.png" alt="图 7"></p>
+<p>图 7｜上排比较误检足迹 A 是否存在时邻近建筑 B 所处的环境；下排比较同一建筑只勾出一部分与轮廓更完整时的结果。紫色覆盖范围是需要对照的对象。</p>
+<p>研究者在各州和领地抽样，用 QGIS 独立重算部分指标，检查程序与几何运算是否一致。这能发现计算问题；若两套计算用的是同一块误检网球场，两者完全一致也无法纠正底图。</p>
+<h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><p>统一的形态字段使不同地区的轮廓和建筑邻域可以按同样的定义比较。比较前需要先选对量：轮廓的面积、与尺寸无关的紧凑程度，以及指定半径内的建筑排列，回答三个不同问题。原库标签缺失和底图误差会随记录一起进入后续分析。</p>
+<h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>Gauntlet 给约 1.32 亿条建筑足迹补上 65 个形态字段，让使用者能从一个轮廓读到大小、形状及周围的空间格局。两个三角形说明指标会不会受尺寸干扰，网球场的例子则说明一处误检会怎样影响邻居。这两点决定了哪些差异可以解释为城市形态，哪些仍需回到底图核实。</p>
 <h2 id="核心来源"><a href="#核心来源" class="headerlink" title="核心来源"></a>核心来源</h2><ul>
-<li><a target="_blank" rel="noopener" href="https://doi.org/10.1038/s41597-025-05925-6">期刊 DOI</a>与<a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12594823/">PMC 正式全文</a>：图 1–7、数据表及技术验证。期刊文按 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a> 授权，转载限非商业、注明作者来源与许可证、不得分发改编；另有署名声明的第三方材料不自动包含。</li>
-<li><a target="_blank" rel="noopener" href="https://doi.org/10.6084/m9.figshare.28271483">Gauntlet 形态数据</a>与<a target="_blank" rel="noopener" href="https://doi.org/10.6084/m9.figshare.c.6895333.v1">固定的源足迹集合</a>：两者不是同一产品，数据使用条件以各自记录为准。</li>
-<li><a target="_blank" rel="noopener" href="https://github.com/ORNL/gauntlet">ORNL Gauntlet 源代码</a>：论文标明 MIT 许可证；代码许可不同于文章和图像授权。</li>
+<li><a href="https://doi.org/10.1038/s41597-025-05925-6">原论文</a> · <a href="https://doi.org/10.6084/m9.figshare.28271483">Gauntlet 形态数据</a></li>
+<li><a href="https://doi.org/10.6084/m9.figshare.c.6895333.v1">USA Structures 源足迹快照</a> · <a href="https://github.com/ORNL/gauntlet">橡树岭国家实验室计算代码</a></li>
 </ul>
-<h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Taylor Hauser、Clinton Stipek、Nagendra Singh 与 Jessica Moehl 均署名于美国橡树岭国家实验室地理空间科学与人类安全部。Hauser 为通讯作者，负责代码、特征选择、数据生成和文稿初稿；其余作者参与数据与流程设计、实现反馈和文稿修改。</p>
+<h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Taylor Hauser、Clinton Stipek、Nagendra Singh 和 Jessica Moehl 均署名美国橡树岭国家实验室。Hauser 为通讯作者，参与特征选择、代码实现和数据生成。</p>
 <h2 id="延伸思考"><a href="#延伸思考" class="headerlink" title="延伸思考"></a>延伸思考</h2><p><em>以下是 AI 基于论文结果所作的延伸，不属于原论文结论。</em></p>
-<p>假如要做面向区域的建筑高度估计，我会先画一张州和领地的标签覆盖图，再按互不重叠的地区留出测试，而不是随机拆行。否则训练和测试可能共享附近的足迹格局，有高度标签的城市也会主导结果。有些地区在原表里根本没有高度真值，就应该明示不能独立评估，或另找授权的激光雷达等数据。在只需要比较总体建成密度的应用里，优先交付街区或规则网格的汇总与不确定性，不把单栋轮廓反推为家庭、用途或占用情况。</p>
+<p>两片街区在建筑图上都很密，一片可能是小住宅紧挨着，另一片可能是仓库和被误认成屋顶的运动场。若城市要决定哪里缺少步行服务，仅按建筑质心排序，很可能先选中后一片。形态图适合先找出值得走访的地方；到了街上，还得看建筑有没有入口朝向人行道、白天有没有人真正从这里经过。居民使用城市的方式，需要不同于屋顶轮廓的证据。</p>
 
-                
-            </div>
+</div>
             <hr/>
 
             
