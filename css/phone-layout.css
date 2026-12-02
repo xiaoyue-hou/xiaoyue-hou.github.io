@@ -212,3 +212,78 @@
     min-height: 44px;
   }
 }
+
+/* Keep secondary mobile controls and the article end readable alongside large prose. */
+@media screen and (max-width: 992px) and (pointer: coarse) {
+  html:not([data-blog-view="desktop"]) body {
+    --blog-mobile-label-size: clamp(19px, 2.85vw, 29px);
+    --blog-mobile-nav-size: clamp(25px, 3.5vw, 35px);
+  }
+  html:not([data-blog-view="desktop"]) #navContainer .brand-logo .logo-span {
+    font-size: var(--blog-mobile-nav-size);
+  }
+  html:not([data-blog-view="desktop"]) #navContainer .brand-logo .logo-img {
+    height: clamp(40px, 5.2vw, 49px);
+  }
+  html:not([data-blog-view="desktop"]) #navContainer :is(.sidenav-trigger, a[href="#searchModal"]) {
+    min-width: 48px;
+    min-height: 48px;
+  }
+  html:not([data-blog-view="desktop"]) #navContainer :is(.sidenav-trigger i,#searchIcon) {
+    font-size: var(--blog-mobile-nav-size);
+  }
+  html:not([data-blog-view="desktop"]) #artDetail .article-info :is(.post-date,.post-cate,.post-category,.chip,.reading-marks-btn),
+  html:not([data-blog-view="desktop"]) .blog-phone-toc {
+    font-size: var(--blog-mobile-label-size);
+  }
+  html:not([data-blog-view="desktop"]) #reprint-statement,
+  html:not([data-blog-view="desktop"]) #reprint-statement :is(.reprint-meta,.reprint-info,a),
+  html:not([data-blog-view="desktop"]) footer.page-footer .copy-right,
+  html:not([data-blog-view="desktop"]) footer.page-footer .copy-right :is(a,#sitetime) {
+    font-size: var(--blog-mobile-label-size);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  html:not([data-blog-view="desktop"]) #artDetail .tag_share {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  html:not([data-blog-view="desktop"]) #artDetail .tag_share .chip {
+    font-size: var(--blog-mobile-label-size);
+    height: auto;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  html:not([data-blog-view="desktop"]) #artDetail .post_share {
+    zoom: 1 !important;
+    float: none !important;
+    max-width: 100%;
+    margin: 0 !important;
+  }
+  html:not([data-blog-view="desktop"]) #artDetail .social-share {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  html:not([data-blog-view="desktop"]) #artDetail .social-share .social-share-icon {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    line-height: 42px;
+    font-size: 23px;
+    margin: 0;
+  }
+  html:not([data-blog-view="desktop"]) footer.page-footer .social-link a {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 24px;
+  }
+}
