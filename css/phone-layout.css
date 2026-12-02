@@ -156,3 +156,14 @@
     line-height: 1.65;
   }
 }
+
+/* Mobile article section headings and figure captions. */
+@media screen and (max-width: 992px) and (pointer: coarse) {
+  html:not([data-blog-view="desktop"]) #articleContent :is(h1,h2,h3,h4,h5,h6) {
+    font-size: 22px;
+    color: #bd2536;
+  }
+  html:not([data-blog-view="desktop"]) #articleContent :is(figcaption,.caption,.img-caption,.blog-figure-caption) {
+    font-size: 20px;
+  }
+}
