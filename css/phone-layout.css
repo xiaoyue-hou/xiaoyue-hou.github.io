@@ -126,3 +126,22 @@
 .blog-figure-surface img { display: block; margin: 0 auto; height: auto; max-width: none; }
 .blog-figure-surface img:not([data-enlarged]) { max-width: 100%; }
 .blog-figure-status { padding: 0 .75rem; font-size: .875rem; }
+
+/* Readable body text on narrow screens; Matery sizes paragraphs independently. */
+@media screen and (max-width: 992px) {
+  html:not([data-blog-view="desktop"]) #articleContent {
+    font-size: max(20px, 1.25rem);
+    line-height: 1.8;
+  }
+  html:not([data-blog-view="desktop"]) #articleContent :is(p,li):not(:where(.caption,.img-caption,.blog-figure-caption,figcaption *)) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  html:not([data-blog-view="desktop"]) #articleContent :is(figcaption,.caption,.img-caption,.blog-figure-caption) {
+    font-size: max(16px, 1rem);
+  }
+  html:not([data-blog-view="desktop"]) .blog-phone-toc {
+    font-size: max(16px, 1rem);
+    line-height: 1.55;
+  }
+}
