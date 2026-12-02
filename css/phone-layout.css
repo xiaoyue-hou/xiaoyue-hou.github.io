@@ -145,3 +145,14 @@
     line-height: 1.55;
   }
 }
+
+/* Larger mobile prose with modest side gutters; keep the original heading and colors. */
+@media screen and (max-width: 992px) and (pointer: coarse) {
+  html:not([data-blog-view="desktop"]) #artDetail .article-card-content {
+    padding-inline: clamp(18px, 5.8vw, 58px);
+  }
+  html:not([data-blog-view="desktop"]) #articleContent :is(p,li):not(:where(.caption,.img-caption,.blog-figure-caption,figcaption *,li li,li p)) {
+    font-size: max(1.375rem, clamp(22px, 3.65vw, 36px));
+    line-height: 1.65;
+  }
+}
