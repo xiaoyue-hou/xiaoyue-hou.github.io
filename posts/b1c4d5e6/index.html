@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="keywords" content="2025-Cross City Traffic Flow Generation via Retrieval Augmented Diffusion Model, 猴猴猴">
-    <meta name="description" content="">
+    <meta name="description" content="没有目标城市的骑行记录，能否借其他城市生成一张分时流量图？四城实验中，地理对齐和历史检索能改善生成结果，但合成数据训练的预测器仍落后于使用真实记录的预测器。">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="/js/phone-layout.js?v=1"></script>
@@ -442,60 +442,34 @@
 
         <div class="card-content article-card-content">
             <div id="articleContent">
-                <style id="paper-figure-layout">#articleContent img { display: block; margin: 1.25rem auto; max-width: 100%; max-height: 750px; height: auto; } .post-title { overflow-wrap: anywhere; }</style>
+<style id="paper-figure-layout">#articleContent img {display:block;margin:1.25rem auto;max-width:100%;height:auto;} .post-title {overflow-wrap:anywhere;}</style>
 
-<h2 id="没有本地租车记录，一张地图能帮我们生成多少交通信息？"><a href="#没有本地租车记录，一张地图能帮我们生成多少交通信息？" class="headerlink" title="没有本地租车记录，一张地图能帮我们生成多少交通信息？"></a>没有本地租车记录，一张地图能帮我们生成多少交通信息？</h2><p>Li, Y., Wang, J., Yu, X., Wang, P. &amp; Huang, Q. Cross City Traffic Flow Generation via Retrieval Augmented Diffusion Model. <em>Advances in Neural Information Processing Systems</em> 38 (NeurIPS 2025). <a target="_blank" rel="noopener" href="https://doi.org/10.52202/085713-2354">DOI：10.52202/085713-2354</a></p>
-<p>想象一座城市刚开通共享单车，手里只有道路、人口和兴趣点地图。你想知道工作日上午，哪些街区的单车会被骑走、哪些街区会有车还回来。可以借用别的城市的记录，但两个同样靠近办公区的街区，早高峰未必有同样多的人骑车。难点不是找到另一座城市的流量，而是知道该借哪一段，又不能照抄到什么程度。</p>
-<p>论文的办法是先让地理条件能跨城市比较，再按区域特征和日历时段，从有记录的城市检索流量片段，作为扩散模型的生成条件。四次留一城市实验里，生成结果在默认 24 小时窗口上优于列入比较的基线。这里留出的是目标城市历史流量，不是地图；生成的是区域流入与流出，不是哪一区骑到哪一区的起讫矩阵。</p>
-<h2 id="同样是办公区，为什么不能直接把另一座城市的曲线搬过来？"><a href="#同样是办公区，为什么不能直接把另一座城市的曲线搬过来？" class="headerlink" title="同样是办公区，为什么不能直接把另一座城市的曲线搬过来？"></a>同样是办公区，为什么不能直接把另一座城市的曲线搬过来？</h2><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/b1c4d5e6/fig1.png" alt="图1：跨城地理特征与流量形态可对应，也可能错位"></p>
-<p>图 1｜（a）芝加哥和多伦多各选出两个区域。按红、绿框跨城对照，兴趣点、道路和人口特征相近的某些区域，确实有相似的日内流量形状。（b）纽约和华盛顿特区的散点按地理特征排列，圈出的地区即使在表示上靠近，右侧的流量分布也不一定相近。这是例子，不是跨城相关系数。</p>
-<p>从图里可以把难题拆成两件事。第一，相似的静态特征，在不同城市未必对应同类流量，这叫域偏移（domain shift）。第二，即使知道一个地方大概在哪个时段忙，地图上也没有一天的峰值和波动。作者把第一件事交给地理表示对齐，把第二件事交给历史序列检索。</p>
-<p>实验用的是芝加哥、华盛顿特区、多伦多和纽约的共享单车记录。原始记录有租还车位置和时间，但模型只使用每个网格每小时的流入、流出总量。多伦多是 2020 年记录，其余三座城市是 2023 年；留出一城可能同时涉及跨年份差别。网格内的流量经插值、平滑和归一化再用于建模，结果不能直接读成实际车数。</p>
-<h2 id="地图只提供静态特征，动态信息从哪儿来？"><a href="#地图只提供静态特征，动态信息从哪儿来？" class="headerlink" title="地图只提供静态特征，动态信息从哪儿来？"></a>地图只提供静态特征，动态信息从哪儿来？</h2><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig2.png" alt="图2：地理对齐、源城检索与条件扩散的完整流程"></p>
-<p>图 2｜（A）用兴趣点、道路、人口和网格邻接编码区域，先做地理表示对齐。（B）借助对齐后的区域表示和指定的月份、星期、小时，从源城市找相似的历史序列，再把它们同地理和时间信息合成条件。（C）用条件扩散生成：训练时从源城市真实序列中学习去噪；生成时从噪声出发，得到目标网格的进出量序列。</p>
-<p>先说对齐。作者用图 Transformer 编码每个网格及其邻居，再加两道约束。流量对齐（TFA）只用源城市：如果两个网格一段时期的平均流量很接近，就鼓励它们在表示空间中靠近。跨城市对齐（CCA）则同时使用源与目标地图，用最优传输（optimal transport）拉近两边的表示分布。前一步有源城市的流量作参照，后一步不需要目标城市流量，也没有人工标注某两个网格必须一一对应。</p>
-<p>对齐后才能决定借谁的片段。给定目标网格和起始时刻，模型到源城市找同月、同星期几、同一小时开始的序列，再按区域表示的相似度取最接近的几条，默认取五条。先平均再编码，既保留参考序列的日内起伏，也降低某条记录特有的噪声。去噪扩散概率模型（DDPM）接收的条件由这段历史信号、目标网格表示和日历嵌入组成。输出不是复制某条检索结果，而是从随机噪声逐步生成的一段序列。</p>
-<h2 id="留出一座城市时，比较的到底是哪种准确？"><a href="#留出一座城市时，比较的到底是哪种准确？" class="headerlink" title="留出一座城市时，比较的到底是哪种准确？"></a>留出一座城市时，比较的到底是哪种准确？</h2><p>四次实验每次用另外三座城市的历史流量训练，在留出城市上生成。主表是四座城市、两个流向、三项指标，共 24 个比较。共同部分指标 CPC 越高，生成与真实归一化流量重叠越大；归一化平均绝对误差 NMAE 和归一化均方根误差 NRMSE 越低越好。论文按区域、月份、星期和小时汇总后对照组均值，所以它衡量的是典型时段和区域的匹配，不是直接报告任一小时错了多少辆车。</p>
-<p>主表中，CRAFT 在 24 个比较上均优于八种基线。比如纽约流入的 CPC 为 0.782，综合表现次佳的 GMEL 为 0.585，普通 DDPM 为 0.523；芝加哥流入是 0.785 对 GMEL 的 0.730，差距没纽约那么大。论文将相对八种基线平均水平的综合改进概括为 59.7%，相对 GMEL 为 22.5%。这些是跨指标比较的相对改进，不是准确率上涨相同的百分点。论文报告的是参数可调范围内的最好成绩，没有给出多次运行的波动区间。</p>
-<h2 id="哪一步最有用，地图上的热点还在吗？"><a href="#哪一步最有用，地图上的热点还在吗？" class="headerlink" title="哪一步最有用，地图上的热点还在吗？"></a>哪一步最有用，地图上的热点还在吗？</h2><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig3.png" alt="图3：地理对齐、时间嵌入与历史检索的消融"></p>
-<p>图 3｜上排（a–c）是流入，下排（d–f）是流出，各自从左到右为 CPC、NMAE、NRMSE。每个面板单独认图例；去掉地理对齐的损失通常最大，其次看去掉日历嵌入和检索序列。纵轴不从零起，比较方向比凭柱高估算差值更稳妥。</p>
-<p>完整模型的成绩不能全算到检索头上。去掉地理对齐后，区域表示同时失去了跨城比较的基础；去掉月份、星期和小时的嵌入，一般比只去掉源城检索序列损失更明显。检索仍有帮助，但要在一个已经知道时间和地点的生成器上衡量它额外贡献了什么。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig4.png" alt="图4：纽约作为留出城市时两种对齐的表示对比"></p>
-<p>图 4｜这是纽约留出时的 t-SNE 可视化。（a、b）按归一化对数流量着色，对照同时开启两种对齐和只做跨城对齐；（c、d）按源城蓝色、目标城橙色着色，对照同时开启两种和只做流量对齐。点云重叠说明降维图上更接近，不验证两个具体网格功能完全一致。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig5.png" alt="图5：芝加哥真实归一化流入与不同生成模型的热点分布"></p>
-<p>图 5｜从左到右是（a）真实流入，（b）CRAFT，（c）CGAN，（d）GMEL，（e）DDPM。看中部偏南的高值核心是否保留，不要从颜色读出车辆数。空间热点接近，是对主表的视觉补充，不等于同一地点的逐小时流量也正确。</p>
-<p>论文还用生成序列训练 LSTM 和 Transformer，再拿目标城市的真实流量测试。与同样的预测器直接用真实流量训练相比，CRAFT 生成数据训练出的预测器在 32 项对照中平均误差高约 10.4%。例如芝加哥流入、LSTM 的 MAE 是真实训练 0.102，CRAFT 训练 0.109，普通 DDPM 训练 0.117。这说明合成序列保留了可供预测器利用的结构，但真实训练数据仍然更有用，误差也以归一化流量计。</p>
-<h2 id="从一天延长到一周，短窗口的结果能带过去吗？"><a href="#从一天延长到一周，短窗口的结果能带过去吗？" class="headerlink" title="从一天延长到一周，短窗口的结果能带过去吗？"></a>从一天延长到一周，短窗口的结果能带过去吗？</h2><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig6.png" alt="图6：编码器层数、时间维度和地理维度的流入敏感性分析"></p>
-<p>图 6｜（a、d）改编码器层数，（b、e）改时间嵌入维度，（c、f）改地理表示维度；上排 NRMSE，下排 CPC。四条线对应四座城市。试过的几档参数没有单调变好，不代表所有参数和所有城市都一样稳。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig7.png" alt="图7：把流入序列延长到一周时各模型的表现"></p>
-<p>图 7｜每三幅对应一城，从（a）到（l）依次是芝加哥、华盛顿特区、多伦多、纽约，每组读取 CPC、NMAE、NRMSE。蓝色是 CRAFT。看同一城市蓝线往右怎样变，比比不同面板的线高更有意义。</p>
-<p>生成窗口延长到 168 小时时，多伦多流入的 CPC 仍约 0.800；芝加哥流入在 144 小时时约 0.777，到 168 小时却降至 0.645。这个对照表明，能生成一整周不等于每座城市都能保住一天的水平。论文没有测试超过一周，也没有比较把同一周拆成七段来生成能否避免这类下滑。</p>
-<h2 id="附录：哪些比较在更多面板里重复？"><a href="#附录：哪些比较在更多面板里重复？" class="headerlink" title="附录：哪些比较在更多面板里重复？"></a>附录：哪些比较在更多面板里重复？</h2><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig8.png" alt="图8：编码器层数对流入与流出各项指标的影响"></p>
-<p>图 8｜（a–c）流入的 CPC、NMAE、NRMSE；（d–f）为流出的同三项指标。各城从 1 到 4 层的曲线整体较平。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/b1c4d5e6/fig9.png" alt="图9：时间嵌入维度对流入与流出各项指标的影响"></p>
-<p>图 9｜面板顺序同图 8，横轴换成时间嵌入维度；从 64 加到 256 维并不保证误差下降。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig10.png" alt="图10：地理表示维度对流入与流出各项指标的影响"></p>
-<p>图 10｜面板顺序同图 8，横轴换成地理表示维度。部分曲线仍有起伏，增维不是可靠的单向优化。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig11.png" alt="图11：四座城市真实流量和八种基线及CRAFT的地图对比"></p>
-<p>图 11｜四组编号分别为芝加哥 1–10、华盛顿特区 11–20、多伦多 21–30、纽约 31–40。每组首图是真实流量、末图是 CRAFT，中间为八种基线。用各城真实图与本城生成图比较热点，而不是跨城比较颜色深浅。</p>
-<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig12.png" alt="图12：四城轮流留出时对齐前后表示空间的完整对照"></p>
-<p>图 12｜每行从左到右是完整模型与仅 CCA 的流量着色对照、完整模型与仅 TFA 的来源着色对照。行依次为（a–d）芝加哥、（e–h）华盛顿特区、（i–l）多伦多、（m–p）纽约。可对照不同城市中目标点与源点怎样靠近，点云形状不是地理形状。</p>
-<h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><ul>
-<li>在四座城市的共享单车实验中，地理对齐和源城市历史检索能帮助生成留出城市的归一化网格流量；默认 24 小时窗口的结果优于论文列出的基线。</li>
-<li>地理对齐在消融里贡献最明显；只看检索效果，会漏掉地理与日历信息本来就提供的线索。生成数据能训练出有用的预测器，但尚未追平直接使用真实流量训练。</li>
-<li>目标城市的地图已参与预训练。输出只有进出总量，不能推断每趟车从哪儿骑到哪儿，也没有验证完全未见地图的城市或超过一周的窗口。</li>
-</ul>
-<h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>CRAFT 解决的是一个限定清楚的冷启动问题：已知新城市地图，没有它的流量标签，能不能借其他城市的共享单车记录补出网格时间序列？模型先学会跨城比较区域，再用同类地区和同一时段的历史帮助去噪生成。实验支持把这种序列用作分析或预测的初步材料，却不能用相似的热图代替真实车辆计数，更不能从进出量补出没有验证过的起讫关系。</p>
+<p>Li, Y., Wang, J., Yu, X., Wang, P. &amp; Huang, Q. (2025). Cross City Traffic Flow Generation via Retrieval Augmented Diffusion Model. <em>Advances in Neural Information Processing Systems</em>, 38. <a href="https://doi.org/10.52202/085713-2354">DOI</a></p>
+<h2 id="没有一笔本地租车记录，新城市的早高峰从哪里借？"><a href="#没有一笔本地租车记录，新城市的早高峰从哪里借？" class="headerlink" title="没有一笔本地租车记录，新城市的早高峰从哪里借？"></a>没有一笔本地租车记录，新城市的早高峰从哪里借？</h2><p>假设一座城市准备开通共享单车。运营方知道住宅区、写字楼和地铁站在哪里，却没有本地记录能说明周一早晨哪些地方会大量借车、哪些地方会集中还车。拿另一座城市的数据来借鉴，首先得回答一个问题：应该借用哪个街区、哪个时段的经验？</p>
+<p>CRAFT 的做法是在城市之间寻找地理条件和时段都可比的片段，再让模型生成新的流量序列。在芝加哥、华盛顿特区、多伦多和纽约轮流留出的实验中，它生成的一天内的流入和流出分布整体优于论文列出的基线。它回答的是每个网格何时有车进、有车出，没有提供任意两格之间的完整骑行量。</p>
+<h2 id="怎样判断两座城市里哪些街区可以互相借鉴？"><a href="#怎样判断两座城市里哪些街区可以互相借鉴？" class="headerlink" title="怎样判断两座城市里哪些街区可以互相借鉴？"></a>怎样判断两座城市里哪些街区可以互相借鉴？</h2><p>模型先用人口、道路、兴趣点和周边区域的空间关系来表示网格。跨城对齐把这些信息放在可比较的尺度上，让一个城市的居住区有机会与另一城功能相近的地区匹配。这个阶段能看到目标城市的地图；留出的是这座城市的历史骑行流量。</p>
+<p>对某个目标网格和待生成时段，模型从有记录的源城市中检索相关历史流量片段。日历告诉它这是几月、星期几、几点，网格特征告诉它这是怎样的地点。扩散模型（diffusion model）以这些信息为条件，从噪声逐步还原一段可能的流量。因此，源城历史提供了参考，目标序列仍由生成模型估计。</p>
+<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig2.png" alt="图 2"></p>
+<p>图 2｜从左向右读。左侧把人口、设施和路网变成能跨城比较的区域表示；中间检索源城的历史片段；右侧结合地理、时段和检索结果，逐步生成目标区域的流量。</p>
+<h2 id="一张看起来合理的热图，怎样检验？"><a href="#一张看起来合理的热图，怎样检验？" class="headerlink" title="一张看起来合理的热图，怎样检验？"></a>一张看起来合理的热图，怎样检验？</h2><p>四轮实验每次保留一城的实际流量作对照，用其余三城提供流量训练样本。看芝加哥流入，默认 24 小时窗口下，CRAFT 的流量重合指标 CPC 约为 0.79，完全重合时为 1。比较的是经归一化的网格流量分布；仅凭这个数，无法给某个还车点报出明天早晨需要预留的确切车位数。</p>
+<p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig5.png" alt="图 5"></p>
+<p>图 5｜a 是芝加哥的参照流入热图，b 是 CRAFT，c–e 是三个比较模型。颜色表示归一化后的流入强度。先找 a 的热点和外围，再看各方法是否把高值放在相近街区，而非只比整体颜色够不够亮。</p>
+<p>移除不同组件后，表现下降的幅度也不同。跨城地理对齐的作用尤其明显。在已经提供地点和日历信息的模型上，再加入源城历史检索有额外帮助；因而不能把完整模型的全部优势都算在检索头上。</p>
+<p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig3.png" alt="图 3"></p>
+<p>图 3｜各组柱子比较完整方法和不同组件被移除的版本。上排是流入，下排是流出；每排分别看重合度和两种误差。重合度越高越好，误差越低越好。</p>
+<h2 id="合成记录能替真记录做多少事？"><a href="#合成记录能替真记录做多少事？" class="headerlink" title="合成记录能替真记录做多少事？"></a>合成记录能替真记录做多少事？</h2><p>作者用合成序列训练另一个预测器，再把预测器放到目标城市的真实观测上测试。以芝加哥流入为例，同样使用长短期记忆网络（LSTM），真实数据训练的平均绝对误差为 0.102，CRAFT 合成数据训练为 0.109，普通扩散模型合成数据训练为 0.117。这几个数使用同一归一化口径。CRAFT 保留了足以帮助预测的节律，真实记录训练的模型仍然更准。</p>
+<p>窗口延长后，各城也没有同步变化。生成整周时，多伦多的流入重合度仍约为 0.80，芝加哥则约为 0.65。在一天窗口上表现好的模型，要生成完整一周，得把工作日、周末及连续几天的变化都接起来。</p>
+<h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><p>目标城市有地图但缺少历史流量时，模型可以利用别城的地理和时间规律生成有参考价值的网格流量。四城留出、组件对照和下游预测都提供了支持；更长时段的表现仍因城市而异。实验没有验证一座连地图都未参与预训练的新城市，也没有由网格进出总量还原具体的骑行路线。</p>
+<h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>CRAFT 先找跨城可比的街区，再按时间和地点检索源城历史，为目标网格生成流入或流出序列。它在四座城市的日内生成实验里取得较好的分布拟合，合成记录也能训练出有用的预测器。若问题是具体地点需要多少辆车，仍须用真实客流校准从相对强弱到绝对数量的那一步。</p>
 <h2 id="核心来源"><a href="#核心来源" class="headerlink" title="核心来源"></a>核心来源</h2><ul>
-<li><a target="_blank" rel="noopener" href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/654f8bf54c8ad618dcca6cd43dd0830f-Abstract-Conference.html">NeurIPS 正式论文页</a>与<a target="_blank" rel="noopener" href="https://papers.neurips.cc/paper_files/paper/2025/file/654f8bf54c8ad618dcca6cd43dd0830f-Paper-Conference.pdf">正式全文 PDF</a>。正文图 1–7；附录图 8–12。</li>
-<li><a target="_blank" rel="noopener" href="https://github.com/lyd1881310/CRAFT">作者的 CRAFT 代码与处理后数据入口</a>。原始共享单车数据的四城来源列在论文脚注；地理数据来自 <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/">OpenStreetMap</a> 与 <a target="_blank" rel="noopener" href="https://www.worldpop.org/">WorldPop</a>。</li>
+<li><a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/654f8bf54c8ad618dcca6cd43dd0830f-Abstract-Conference.html">NeurIPS 正式论文</a> · <a href="https://github.com/lyd1881310/CRAFT">作者代码与数据说明</a></li>
+<li>四城共享单车记录用于训练和检验流量。地理输入包括 <a href="https://www.openstreetmap.org/">OpenStreetMap 路网与设施</a> 和 <a href="https://www.worldpop.org/">WorldPop 人口数据</a>。</li>
 </ul>
-<h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Yudong Li、Xie Yu、Peiyu Wang 署名北京航空航天大学计算机学院；通讯作者 Jingyuan Wang 还署名该校经济管理学院和工信部数据智能与管理重点实验室。Qian Huang 署名华为技术有限公司全球技术服务部。</p>
+<h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Yudong Li、Jingyuan Wang、Xie Yu 和 Peiyu Wang 署名北京航空航天大学计算机学院。通讯作者 Jingyuan Wang 同时署名该校经济管理学院和工信部数据智能与管理重点实验室。Qian Huang 署名华为技术有限公司全球技术服务部。</p>
 <h2 id="延伸思考"><a href="#延伸思考" class="headerlink" title="延伸思考"></a>延伸思考</h2><p><em>以下是 AI 基于论文结果所作的延伸，不属于原论文结论。</em></p>
-<p>如果要用在一座真正新加入的城市，可以先冻结编码器，让这座城市的地图也到推理时才出现，然后比较三种做法：只给地图和日历、再给检索片段、最后允许目标地图参与对齐。三组一律不给目标历史流量训练，只在评估时用真实数据。这样能分开知道「别城同一时段的记录是否有用」与「事先把新城市地图放进对齐是否有用」。还应单独核对通勤高峰的绝对车数：如果仅仅归一化形状贴近，就不该把模型产物直接转成还车点或投放建议。</p>
+<p>试运营第一天，合成热图也许能帮运营方决定派人去哪个地铁口观察，却未必能决定在那里一次投放二十辆还是五十辆车。前一个问题只要对热点的相对位置判断得好，后一个问题还取决于当地骑行习惯、车位和票价。先把观察人员派对地方，再用第一批真实借还记录决定投放数量，正好用到了这类地图最有把握的一部分。</p>
 
-                
-            </div>
+</div>
             <hr/>
 
             

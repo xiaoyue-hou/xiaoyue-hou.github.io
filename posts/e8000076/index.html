@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="keywords" content="2025-Causality-Aware Next Location Prediction Framework based on Human Mobility Stratification, 猴猴猴">
-    <meta name="description" content="">
+    <meta name="description" content="东京签到记录中，把常去和少去的目的地分开训练后，一个序列模型的前五候选命中率从约 40% 升至 44%。换一种模型和数据，这个改动也可能让结果变差。">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="/js/phone-layout.js?v=1"></script>
@@ -434,39 +434,33 @@
 
         <div class="card-content article-card-content">
             <div id="articleContent">
-                <style id="paper-figure-layout">#articleContent img { display: block; margin: 1.25rem auto; max-width: 100%; max-height: 750px; height: auto; } .post-title { overflow-wrap: anywhere; }</style>
+<style id="paper-figure-layout">#articleContent img {display:block;margin:1.25rem auto;max-width:100%;height:auto;} .post-title {overflow-wrap:anywhere;}</style>
 
-<p>平常下班，不论先去超市还是先去吃饭，最后可能都回到同一个地方；旅行时，刚离开的车站却可能是判断下一站的重要线索。<a target="_blank" rel="noopener" href="https://arxiv.org/html/2503.18179v1">这篇论文的作者版本</a>问：预测经常访问的地点和不常访问的地点，是否该同样依赖上一站？</p>
-<h2 id="常去地点和偶尔去的地点，为什么要分开？"><a href="#常去地点和偶尔去的地点，为什么要分开？" class="headerlink" title="常去地点和偶尔去的地点，为什么要分开？"></a>常去地点和偶尔去的地点，为什么要分开？</h2><p>作者按训练记录中的访问频次，把对某位用户常见的地点称为锚点，其余称为非锚点。同一个场所可以对一部分样本是锚点、对另一部分不是。锚点也只是频次标签，不等于核验过的住宅或工作地址。作者以条件概率曲线说明，加入上一站的信息后，不同目的地和时段的变化并不一致。</p>
-<p><img src="/posts/e8000076/fig1.webp" alt="两种目的地模式的完整原组合图"></p>
-<p><em>图 1｜(a) 不同活动最后回到熟悉地点；(b) 非日常出行的下一站可能更依赖上一站。两幅均为示意。</em></p>
-<p><img src="/posts/e8000076/fig2.webp" alt="上一地点条件对两类目的地影响的完整双面板"></p>
-<p><em>图 2｜上、下分别是锚点和非锚点例子。比较有无上一地点信息时的概率曲线，不是比较预测准确率。</em></p>
-<h2 id="「因果感知」具体改变了哪一步？"><a href="#「因果感知」具体改变了哪一步？" class="headerlink" title="「因果感知」具体改变了哪一步？"></a>「因果感知」具体改变了哪一步？</h2><p>常规模型把用户、时间和位置合在一起。新框架先由用户和时间得到一个表示，再把这个表示与上一地点结合；同时保留两条直接通向预测的分支。这里的因果图是一项结构假设，用来约束网络怎样组合信息，而不是对现实出行关系的统计证明。</p>
-<p><img src="/posts/e8000076/fig3.webp" alt="传统融合与新框架的完整因果图对比"></p>
-<p><em>图 3｜(a) 传统融合；(b) 拆分后的直接与间接路径。右图左下的符号按正文含义应指时间。</em></p>
-<p>训练时，作者在网络内部构造对照：只替换中间表示，保留直接分支，再观察输出怎样改变。框架据此对锚点与非锚点分配不同训练目标。验证与测试使用正常输出，不需要事先知道真实下一站是哪一类。这里的「反事实」没有让同一个人在现实中重走另一条路线。</p>
-<p><img src="/posts/e8000076/fig4.webp" alt="反事实隐藏状态替换的完整原图"></p>
-<p><em>图 4｜正常表示与替换后的中间状态。差别来自计算图内部，不是对真实行程的干预。</em></p>
-<p><img src="/posts/e8000076/fig5.webp" alt="模型训练与测试流程的完整架构图"></p>
-<p><em>图 5｜左边的对照只服务训练；右边的正常预测用于验证与测试。</em></p>
-<h2 id="这套分法在什么条件下有用？"><a href="#这套分法在什么条件下有用？" class="headerlink" title="这套分法在什么条件下有用？"></a>这套分法在什么条件下有用？</h2><p>研究使用东京、纽约的 Foursquare 和 Blogwatcher 三组数据，并把框架接到多种序列预测器上。作者报告若干组合的 Recall@5 改善，即真实下一站进入前五个候选的比例更高；也有反例，例如 Blogwatcher 上 HSTLSTM 的三种策略都未改善这一指标。频次阈值的较佳设定也因数据而异，不能视为通用的锚点定义。</p>
-<p><img src="/posts/e8000076/fig6.webp" alt="不同锚点阈值的完整双面板"></p>
-<p><em>图 6｜以 GRU 检查访问阈值；东京、纽约与 Blogwatcher 的较佳区间并不统一。</em></p>
-<p>作者还移除分支做对照，并在东京的一个配置中按目的地类别展示结果。这些比较支持结构可能有助于预测，但模型能力和正则化也可能贡献收益；从中不能反推出唯一正确的真实因果图。</p>
-<p><img src="/posts/e8000076/fig7.webp" alt="不同地点类别的完整双面板预测比较"></p>
-<p><em>图 7｜东京示例：上为非锚点，下为锚点。两幅纵轴范围不同，不能直接比柱高。</em></p>
-<h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><p>按目的地频率分层并在训练中加入内部状态对照，能改善多种下一地点预测设置，但效果不是普遍的。证据支持的是特定数据及模型上的预测表现；它没有排除真实世界的混杂，也不是对个人未来活动的可靠确认。</p>
-<h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>反复去的地方和偶尔去的地方，可能需要不同的预测线索。利用这一区分能改善一些模型，但「计算图里做过对照」与「现实中的因果关系已经被证明」是两回事。</p>
+<p>Yang, X., Fan, Z., Ge, H., Michikata, T., Shibasaki, R. &amp; Koshizuka, N. (2025). Causality-Aware Next Location Prediction Framework based on Human Mobility Stratification. <em>arXiv</em>, 2503.18179v1. <a href="https://doi.org/10.48550/arxiv.2503.18179">DOI</a></p>
+<h2 id="猜一个人下一站去哪，上一站有多重要？"><a href="#猜一个人下一站去哪，上一站有多重要？" class="headerlink" title="猜一个人下一站去哪，上一站有多重要？"></a>猜一个人下一站去哪，上一站有多重要？</h2><p>假设你每周三傍晚都去同一个球馆。有时你从办公室出发，有时先去买瓶水。两条路线的上一站不同，下一站却一样。周末去一片不熟悉的街区，情形可能刚好反过来：知道你刚走出哪家商场，比知道今天是星期六更有用。</p>
+<p>Yang 等人把这种直觉变成了一个可以检验的问题。对于同一个人的出行记录，模型学常去目的地和少去目的地时，是否应该用不同的方法处理上一站的信息？在东京和纽约的签到数据上，这样训练改善了多种模型的预测，但换到另一套定位数据，部分结果反而退步。</p>
+<h2 id="同一个车站，对谁算常去地点？"><a href="#同一个车站，对谁算常去地点？" class="headerlink" title="同一个车站，对谁算常去地点？"></a>同一个车站，对谁算常去地点？</h2><p>作者按每位用户在训练记录中到访一个地点的次数划分。超过阈值的目的地叫锚点（anchor location），其余叫非锚点（non-anchor location）。所以，同一个车站可以是通勤者的锚点，也是游客偶尔去的地点。这个标签描述的是记录中的频次，不能仅据此认定某个地点是家或工作单位。</p>
+<p><img src="/posts/e8000076/fig2.webp" alt="图 2"></p>
+<p>图 2｜横轴是一天中的小时，纵轴是下一站为指定地点的概率。上下两幅分别举一个锚点和一个非锚点的例子。橙线只按时刻看，蓝线还限定上一站为商场；在同一幅图里比较两条线，能看到加入上一站后，哪些时段的估计发生了变化。</p>
+<h2 id="怎样让模型学到这两类行程的差别？"><a href="#怎样让模型学到这两类行程的差别？" class="headerlink" title="怎样让模型学到这两类行程的差别？"></a>怎样让模型学到这两类行程的差别？</h2><p>模型先把用户和时刻合成一组数值，再与上一站的信息结合，为候选地点打分。它还保留了两条直接通向输出的路径，分别传递用户与时刻的信息、上一站的信息。这样，同一条记录可以在模型内部算两遍：第一遍照常打分，第二遍保留两条直接路径，只替换中间组合出来的数值。</p>
+<p>训练时，如果真实下一站是锚点，模型就用第一遍的分数学习。如果是非锚点，模型用两遍分数之差学习，突出上一站与用户、时刻组合起来所增加的信息。两类行程共用参数。到了测试阶段，真实下一站尚不知道，模型统一用正常分数给候选地点排序。</p>
+<p><img src="/posts/e8000076/fig5.webp" alt="图 5"></p>
+<p>图 5｜蓝色框是正常预测路径，黄色框造出替换用的中间状态。沿下方的箭头看，训练可以使用两种输出，验证和测试只用正常预测。论文所说的反事实（counterfactual）发生在这张计算图里。</p>
+<h2 id="改善有多大，又在哪种情况下失效？"><a href="#改善有多大，又在哪种情况下失效？" class="headerlink" title="改善有多大，又在哪种情况下失效？"></a>改善有多大，又在哪种情况下失效？</h2><p>看真实下一站有没有进入前五个候选，也就是论文报告的 Recall@5。东京 Foursquare 数据上，基础序列模型 GRU 的命中率为 39.76%，接入框架并用随机替换策略后为 44.42%。换成每 100 条测试记录来理解，相当于多了约 5 条的真实下一站进入前五。这比只说“准确率提升”更容易判断变化有多大。</p>
+<p>另一组结果划出了边界。在 Blogwatcher 数据上，HSTLSTM 原本有 80.24% 的测试记录命中前五；接入框架后，三种替换策略分别得到约 72%、78% 和 78%，都低于原模型。于是，“频次能提供线索”和“加上这套训练一定更准”是两项不同的判断。</p>
+<p><img src="/posts/e8000076/fig7.webp" alt="图 7"></p>
+<p>图 7｜东京示例按地点类别比较原模型与新模型，纵轴是预测准确率。上图为非锚点，下图为锚点，两幅图的纵轴范围不同。应在同一地点类别内比较深浅两根柱子。</p>
+<h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><p>按个人到访频次区分目的地，再为不常去的地点增加训练对照，可以提高若干模型的候选命中率。提升幅度随数据来源与基础模型变化，原本表现较好的模型也可能退步。实验检验的是预测性能；真实生活中究竟是什么促使一个人选择下一站，仍需另外的证据。</p>
+<h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>研究在东京、纽约的 Foursquare 签到和 Blogwatcher 定位记录上，比较了同一种预测器改造前后的表现。东京 GRU 的前五命中率从约 40% 升至 44%，但 Blogwatcher 上有模型在三种策略下都下降。决定这项改动是否值得采用，需要同时知道哪些行程受益，以及原模型已经擅长预测哪些行程。</p>
 <h2 id="核心来源"><a href="#核心来源" class="headerlink" title="核心来源"></a>核心来源</h2><ul>
-<li>Yang, X., Fan, Z., Ge, H., Michikata, T., Shibasaki, R., &amp; Koshizuka, N. (2025). <em>Causality-Aware Next Location Prediction Framework based on Human Mobility Stratification</em>. <a target="_blank" rel="noopener" href="https://arxiv.org/html/2503.18179v1">arXiv v1 全文</a> · <a target="_blank" rel="noopener" href="https://doi.org/10.48550/arXiv.2503.18179">DOI</a>。本文按 2025 年 3 月 23 日提交的 v1 解读，图 1–7 来自该版本。</li>
+<li><a href="https://arxiv.org/html/2503.18179v1">作者公开的预印本及表 I</a></li>
+<li>Foursquare 提供东京与纽约的主动签到记录，Blogwatcher 提供位置记录。三组数据的采集方式不同。</li>
 </ul>
-<h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Xiaojie Yang 与 Zipei Fan 为通讯作者，分别署名东京大学和吉林大学；Hangli Ge、Takashi Michikata、Ryosuke Shibasaki、Noboru Koshizuka 的该版本署名均包括东京大学。</p>
+<h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Xiaojie Yang、Hangli Ge、Takashi Michikata、Ryosuke Shibasaki 和 Noboru Koshizuka 署名东京大学，Zipei Fan 署名吉林大学。Xiaojie Yang 与 Zipei Fan 为通讯作者。</p>
 <h2 id="延伸思考"><a href="#延伸思考" class="headerlink" title="延伸思考"></a>延伸思考</h2><p><em>以下是 AI 基于论文结果所作的延伸，不属于原论文结论。</em></p>
-<p>评测时可以把常去与少去地点的汇总得分分开，再与一种只增加同等训练扰动、不按图切分网络的方法比较。若两者效果相近，就不该把全部增益归给因果结构；若优势主要出现在少去的地点，则值得在独立样本上进一步检验。</p>
+<p>想象你打开地图，首页总把家排在目的地候选的第一位。这可能是个命中率很高的设计，却未必省了你最多的事：回家的路早已熟悉，真正希望获得帮助的也许正是第一次去的球馆。对使用者而言，两类行程猜对一次的价值可能不同。评估候选列表时，把熟悉行程和偶尔出行分开看，会比只盯着全体记录的平均命中率更接近这个问题。</p>
 
-                
-            </div>
+</div>
             <hr/>
 
             

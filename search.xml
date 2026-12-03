@@ -11498,161 +11498,320 @@
       <title>2025-Causality-Aware Next Location Prediction Framework based on Human Mobility Stratification</title>
       <link href="posts/e8000076/"/>
       <url>posts/e8000076/</url>
-      
-        <content type="html"><![CDATA[<style id="paper-figure-layout">#articleContent img { display: block; margin: 1.25rem auto; max-width: 100%; max-height: 750px; height: auto; } .post-title { overflow-wrap: anywhere; }</style><p>平常下班，不论先去超市还是先去吃饭，最后可能都回到同一个地方；旅行时，刚离开的车站却可能是判断下一站的重要线索。<a href="https://arxiv.org/html/2503.18179v1">这篇论文的作者版本</a>问：预测经常访问的地点和不常访问的地点，是否该同样依赖上一站？</p><h2 id="常去地点和偶尔去的地点，为什么要分开？"><a href="#常去地点和偶尔去的地点，为什么要分开？" class="headerlink" title="常去地点和偶尔去的地点，为什么要分开？"></a>常去地点和偶尔去的地点，为什么要分开？</h2><p>作者按训练记录中的访问频次，把对某位用户常见的地点称为锚点，其余称为非锚点。同一个场所可以对一部分样本是锚点、对另一部分不是。锚点也只是频次标签，不等于核验过的住宅或工作地址。作者以条件概率曲线说明，加入上一站的信息后，不同目的地和时段的变化并不一致。</p><p><img src="/posts/e8000076/fig1.webp" alt="两种目的地模式的完整原组合图"></p><p><em>图 1｜(a) 不同活动最后回到熟悉地点；(b) 非日常出行的下一站可能更依赖上一站。两幅均为示意。</em></p><p><img src="/posts/e8000076/fig2.webp" alt="上一地点条件对两类目的地影响的完整双面板"></p><p><em>图 2｜上、下分别是锚点和非锚点例子。比较有无上一地点信息时的概率曲线，不是比较预测准确率。</em></p><h2 id="「因果感知」具体改变了哪一步？"><a href="#「因果感知」具体改变了哪一步？" class="headerlink" title="「因果感知」具体改变了哪一步？"></a>「因果感知」具体改变了哪一步？</h2><p>常规模型把用户、时间和位置合在一起。新框架先由用户和时间得到一个表示，再把这个表示与上一地点结合；同时保留两条直接通向预测的分支。这里的因果图是一项结构假设，用来约束网络怎样组合信息，而不是对现实出行关系的统计证明。</p><p><img src="/posts/e8000076/fig3.webp" alt="传统融合与新框架的完整因果图对比"></p><p><em>图 3｜(a) 传统融合；(b) 拆分后的直接与间接路径。右图左下的符号按正文含义应指时间。</em></p><p>训练时，作者在网络内部构造对照：只替换中间表示，保留直接分支，再观察输出怎样改变。框架据此对锚点与非锚点分配不同训练目标。验证与测试使用正常输出，不需要事先知道真实下一站是哪一类。这里的「反事实」没有让同一个人在现实中重走另一条路线。</p><p><img src="/posts/e8000076/fig4.webp" alt="反事实隐藏状态替换的完整原图"></p><p><em>图 4｜正常表示与替换后的中间状态。差别来自计算图内部，不是对真实行程的干预。</em></p><p><img src="/posts/e8000076/fig5.webp" alt="模型训练与测试流程的完整架构图"></p><p><em>图 5｜左边的对照只服务训练；右边的正常预测用于验证与测试。</em></p><h2 id="这套分法在什么条件下有用？"><a href="#这套分法在什么条件下有用？" class="headerlink" title="这套分法在什么条件下有用？"></a>这套分法在什么条件下有用？</h2><p>研究使用东京、纽约的 Foursquare 和 Blogwatcher 三组数据，并把框架接到多种序列预测器上。作者报告若干组合的 Recall@5 改善，即真实下一站进入前五个候选的比例更高；也有反例，例如 Blogwatcher 上 HSTLSTM 的三种策略都未改善这一指标。频次阈值的较佳设定也因数据而异，不能视为通用的锚点定义。</p><p><img src="/posts/e8000076/fig6.webp" alt="不同锚点阈值的完整双面板"></p><p><em>图 6｜以 GRU 检查访问阈值；东京、纽约与 Blogwatcher 的较佳区间并不统一。</em></p><p>作者还移除分支做对照，并在东京的一个配置中按目的地类别展示结果。这些比较支持结构可能有助于预测，但模型能力和正则化也可能贡献收益；从中不能反推出唯一正确的真实因果图。</p><p><img src="/posts/e8000076/fig7.webp" alt="不同地点类别的完整双面板预测比较"></p><p><em>图 7｜东京示例：上为非锚点，下为锚点。两幅纵轴范围不同，不能直接比柱高。</em></p><h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><p>按目的地频率分层并在训练中加入内部状态对照，能改善多种下一地点预测设置，但效果不是普遍的。证据支持的是特定数据及模型上的预测表现；它没有排除真实世界的混杂，也不是对个人未来活动的可靠确认。</p><h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>反复去的地方和偶尔去的地方，可能需要不同的预测线索。利用这一区分能改善一些模型，但「计算图里做过对照」与「现实中的因果关系已经被证明」是两回事。</p><h2 id="核心来源"><a href="#核心来源" class="headerlink" title="核心来源"></a>核心来源</h2><ul><li>Yang, X., Fan, Z., Ge, H., Michikata, T., Shibasaki, R., &amp; Koshizuka, N. (2025). <em>Causality-Aware Next Location Prediction Framework based on Human Mobility Stratification</em>. <a href="https://arxiv.org/html/2503.18179v1">arXiv v1 全文</a> · <a href="https://doi.org/10.48550/arXiv.2503.18179">DOI</a>。本文按 2025 年 3 月 23 日提交的 v1 解读，图 1–7 来自该版本。</li></ul><h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Xiaojie Yang 与 Zipei Fan 为通讯作者，分别署名东京大学和吉林大学；Hangli Ge、Takashi Michikata、Ryosuke Shibasaki、Noboru Koshizuka 的该版本署名均包括东京大学。</p><h2 id="延伸思考"><a href="#延伸思考" class="headerlink" title="延伸思考"></a>延伸思考</h2><p><em>以下是 AI 基于论文结果所作的延伸，不属于原论文结论。</em></p><p>评测时可以把常去与少去地点的汇总得分分开，再与一种只增加同等训练扰动、不按图切分网络的方法比较。若两者效果相近，就不该把全部增益归给因果结构；若优势主要出现在少去的地点，则值得在独立样本上进一步检验。</p>]]></content>
-      
-      
+
+        <content type="html">&lt;style id=&quot;paper-figure-layout&quot;&gt;#articleContent img {display:block;margin:1.25rem auto;max-width:100%;height:auto;} .post-title {overflow-wrap:anywhere;}&lt;/style&gt;
+
+&lt;p&gt;Yang, X., Fan, Z., Ge, H., Michikata, T., Shibasaki, R. &amp;amp; Koshizuka, N. (2025). Causality-Aware Next Location Prediction Framework based on Human Mobility Stratification. &lt;em&gt;arXiv&lt;/em&gt;, 2503.18179v1. &lt;a href=&quot;https://doi.org/10.48550/arxiv.2503.18179&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;猜一个人下一站去哪，上一站有多重要？&quot;&gt;&lt;a href=&quot;#猜一个人下一站去哪，上一站有多重要？&quot; class=&quot;headerlink&quot; title=&quot;猜一个人下一站去哪，上一站有多重要？&quot;&gt;&lt;/a&gt;猜一个人下一站去哪，上一站有多重要？&lt;/h2&gt;&lt;p&gt;假设你每周三傍晚都去同一个球馆。有时你从办公室出发，有时先去买瓶水。两条路线的上一站不同，下一站却一样。周末去一片不熟悉的街区，情形可能刚好反过来：知道你刚走出哪家商场，比知道今天是星期六更有用。&lt;/p&gt;
+&lt;p&gt;Yang 等人把这种直觉变成了一个可以检验的问题。对于同一个人的出行记录，模型学常去目的地和少去目的地时，是否应该用不同的方法处理上一站的信息？在东京和纽约的签到数据上，这样训练改善了多种模型的预测，但换到另一套定位数据，部分结果反而退步。&lt;/p&gt;
+&lt;h2 id=&quot;同一个车站，对谁算常去地点？&quot;&gt;&lt;a href=&quot;#同一个车站，对谁算常去地点？&quot; class=&quot;headerlink&quot; title=&quot;同一个车站，对谁算常去地点？&quot;&gt;&lt;/a&gt;同一个车站，对谁算常去地点？&lt;/h2&gt;&lt;p&gt;作者按每位用户在训练记录中到访一个地点的次数划分。超过阈值的目的地叫锚点（anchor location），其余叫非锚点（non-anchor location）。所以，同一个车站可以是通勤者的锚点，也是游客偶尔去的地点。这个标签描述的是记录中的频次，不能仅据此认定某个地点是家或工作单位。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/posts/e8000076/fig2.webp&quot; alt=&quot;图 2&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 2｜横轴是一天中的小时，纵轴是下一站为指定地点的概率。上下两幅分别举一个锚点和一个非锚点的例子。橙线只按时刻看，蓝线还限定上一站为商场；在同一幅图里比较两条线，能看到加入上一站后，哪些时段的估计发生了变化。&lt;/p&gt;
+&lt;h2 id=&quot;怎样让模型学到这两类行程的差别？&quot;&gt;&lt;a href=&quot;#怎样让模型学到这两类行程的差别？&quot; class=&quot;headerlink&quot; title=&quot;怎样让模型学到这两类行程的差别？&quot;&gt;&lt;/a&gt;怎样让模型学到这两类行程的差别？&lt;/h2&gt;&lt;p&gt;模型先把用户和时刻合成一组数值，再与上一站的信息结合，为候选地点打分。它还保留了两条直接通向输出的路径，分别传递用户与时刻的信息、上一站的信息。这样，同一条记录可以在模型内部算两遍：第一遍照常打分，第二遍保留两条直接路径，只替换中间组合出来的数值。&lt;/p&gt;
+&lt;p&gt;训练时，如果真实下一站是锚点，模型就用第一遍的分数学习。如果是非锚点，模型用两遍分数之差学习，突出上一站与用户、时刻组合起来所增加的信息。两类行程共用参数。到了测试阶段，真实下一站尚不知道，模型统一用正常分数给候选地点排序。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/posts/e8000076/fig5.webp&quot; alt=&quot;图 5&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 5｜蓝色框是正常预测路径，黄色框造出替换用的中间状态。沿下方的箭头看，训练可以使用两种输出，验证和测试只用正常预测。论文所说的反事实（counterfactual）发生在这张计算图里。&lt;/p&gt;
+&lt;h2 id=&quot;改善有多大，又在哪种情况下失效？&quot;&gt;&lt;a href=&quot;#改善有多大，又在哪种情况下失效？&quot; class=&quot;headerlink&quot; title=&quot;改善有多大，又在哪种情况下失效？&quot;&gt;&lt;/a&gt;改善有多大，又在哪种情况下失效？&lt;/h2&gt;&lt;p&gt;看真实下一站有没有进入前五个候选，也就是论文报告的 Recall@5。东京 Foursquare 数据上，基础序列模型 GRU 的命中率为 39.76%，接入框架并用随机替换策略后为 44.42%。换成每 100 条测试记录来理解，相当于多了约 5 条的真实下一站进入前五。这比只说“准确率提升”更容易判断变化有多大。&lt;/p&gt;
+&lt;p&gt;另一组结果划出了边界。在 Blogwatcher 数据上，HSTLSTM 原本有 80.24% 的测试记录命中前五；接入框架后，三种替换策略分别得到约 72%、78% 和 78%，都低于原模型。于是，“频次能提供线索”和“加上这套训练一定更准”是两项不同的判断。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/posts/e8000076/fig7.webp&quot; alt=&quot;图 7&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 7｜东京示例按地点类别比较原模型与新模型，纵轴是预测准确率。上图为非锚点，下图为锚点，两幅图的纵轴范围不同。应在同一地点类别内比较深浅两根柱子。&lt;/p&gt;
+&lt;h2 id=&quot;研究结论&quot;&gt;&lt;a href=&quot;#研究结论&quot; class=&quot;headerlink&quot; title=&quot;研究结论&quot;&gt;&lt;/a&gt;研究结论&lt;/h2&gt;&lt;p&gt;按个人到访频次区分目的地，再为不常去的地点增加训练对照，可以提高若干模型的候选命中率。提升幅度随数据来源与基础模型变化，原本表现较好的模型也可能退步。实验检验的是预测性能；真实生活中究竟是什么促使一个人选择下一站，仍需另外的证据。&lt;/p&gt;
+&lt;h2 id=&quot;核心总结&quot;&gt;&lt;a href=&quot;#核心总结&quot; class=&quot;headerlink&quot; title=&quot;核心总结&quot;&gt;&lt;/a&gt;核心总结&lt;/h2&gt;&lt;p&gt;研究在东京、纽约的 Foursquare 签到和 Blogwatcher 定位记录上，比较了同一种预测器改造前后的表现。东京 GRU 的前五命中率从约 40% 升至 44%，但 Blogwatcher 上有模型在三种策略下都下降。决定这项改动是否值得采用，需要同时知道哪些行程受益，以及原模型已经擅长预测哪些行程。&lt;/p&gt;
+&lt;h2 id=&quot;核心来源&quot;&gt;&lt;a href=&quot;#核心来源&quot; class=&quot;headerlink&quot; title=&quot;核心来源&quot;&gt;&lt;/a&gt;核心来源&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://arxiv.org/html/2503.18179v1&quot;&gt;作者公开的预印本及表 I&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Foursquare 提供东京与纽约的主动签到记录，Blogwatcher 提供位置记录。三组数据的采集方式不同。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;作者介绍&quot;&gt;&lt;a href=&quot;#作者介绍&quot; class=&quot;headerlink&quot; title=&quot;作者介绍&quot;&gt;&lt;/a&gt;作者介绍&lt;/h2&gt;&lt;p&gt;Xiaojie Yang、Hangli Ge、Takashi Michikata、Ryosuke Shibasaki 和 Noboru Koshizuka 署名东京大学，Zipei Fan 署名吉林大学。Xiaojie Yang 与 Zipei Fan 为通讯作者。&lt;/p&gt;
+&lt;h2 id=&quot;延伸思考&quot;&gt;&lt;a href=&quot;#延伸思考&quot; class=&quot;headerlink&quot; title=&quot;延伸思考&quot;&gt;&lt;/a&gt;延伸思考&lt;/h2&gt;&lt;p&gt;&lt;em&gt;以下是 AI 基于论文结果所作的延伸，不属于原论文结论。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;想象你打开地图，首页总把家排在目的地候选的第一位。这可能是个命中率很高的设计，却未必省了你最多的事：回家的路早已熟悉，真正希望获得帮助的也许正是第一次去的球馆。对使用者而言，两类行程猜对一次的价值可能不同。评估候选列表时，把熟悉行程和偶尔出行分开看，会比只盯着全体记录的平均命中率更接近这个问题。&lt;/p&gt;
+</content>
+
+
       <categories>
-          
+
           <category> Paper </category>
-          
+
       </categories>
-      
-      
+
+
         <tags>
-            
+
             <tag> 下一地点预测 </tag>
-            
+
             <tag> 反事实学习 </tag>
-            
+
             <tag> 移动分层 </tag>
-            
+
         </tags>
-      
+
     </entry>
 <entry>
-      <title>2025-CMAB: A Multi-Attribute Building Dataset of China</title>
+      <title>2025-CMAB： A Multi-Attribute Building Dataset of China</title>
       <link href="posts/185f4ad2/"/>
       <url>posts/185f4ad2/</url>
-      
-        <content type="html"><![CDATA[<style id="paper-figure-layout">#articleContent img { display: block; margin: 1.25rem auto; max-width: 100%; max-height: 750px; height: auto; } .post-title { overflow-wrap: anywhere; }</style><h2 id="地图看得见屋顶，看得出楼龄吗？"><a href="#地图看得见屋顶，看得出楼龄吗？" class="headerlink" title="地图看得见屋顶，看得出楼龄吗？"></a>地图看得见屋顶，看得出楼龄吗？</h2><p>两栋外形相近的楼，一栋是旧厂房，另一栋是新住宅。卫星图能勾出两个轮廓，但要决定是否值得进一步调查更新需求，只看轮廓显然不够。可当地图多出了“高度”“年代”“质量”等几列，另一个问题又来了：这些列到底是直接看见的，还是模型猜出来的？</p><p>Yecheng Zhang、Huimin Zhao 和 Ying Long 的数据论文 <em>CMAB: A Multi-Attribute Building Dataset of China</em> 于 2025 年 3 月 12 日发表于 <em>Scientific Data</em> 12，430（<a href="https://doi.org/10.1038/s41597-025-04730-5">DOI</a>）。它把遥感、街景、城市地理信息和房产资料拼到建筑实例上。读这套数据的关键是：每一列有自己的覆盖范围、年份和验证方法。</p><h2 id="全国尺度，不等于建筑普查"><a href="#全国尺度，不等于建筑普查" class="headerlink" title="全国尺度，不等于建筑普查"></a>全国尺度，不等于建筑普查</h2><p>论文在 3,667 个面积超过 2 平方公里的<strong>空间城市</strong>内识别了约 3,100 万个建筑对象、约 236 亿平方米屋顶。空间城市是按城市实体划出的范围，不是 3,667 个行政市；在全国都有样区，不等于全国每栋城乡建筑都入库。图 2 里街景、房产和兴趣点的占比，各有自己的数据源作分母，不能当成建筑覆盖率。</p><p><img src="/posts/185f4ad2/fig2.webp" alt="空间城市边界与不同来源的覆盖"></p><p>图 2｜a 对照行政边界和空间城市边界，b 比较各类源数据落入研究边界的比例。来源：原论文 Fig. 2。</p><p>这些图层也不共享一个时间戳。遥感影像在 2024 年 3 月下载，约七成的拍摄时间在 2022–2024 年；街景跨多个年份，兴趣点主要来自 2021 年，建筑年代所用的地表历史则止于 2018 年。论文发表年份、影像下载日期、拍摄日期和属性年份，不能拿其中一个替代其他三个。</p><p><img src="/posts/185f4ad2/supp1.webp" alt="遥感影像的年份和覆盖"></p><p>图 S1｜柱形按左轴读影像覆盖面积，折线按右轴读城市数；两者都不表示其他属性已经同步更新。来源：补充 Fig. S1。</p><h2 id="从看得见的屋顶出发，逐列补信息"><a href="#从看得见的屋顶出发，逐列补信息" class="headerlink" title="从看得见的屋顶出发，逐列补信息"></a>从看得见的屋顶出发，逐列补信息</h2><p>CMAB 先提取屋顶，随后用楼的形态、周边建筑和空间位置预测高度，再结合地块类别、兴趣点和其他资料推断用途。一部分结构、风格属性另用多模态模型探索。这样拆开做，是因为在卫星图、街景和房产资料里，能读到的信号本来就不一样。</p><p><img src="/posts/185f4ad2/fig1.webp" alt="从研究边界、属性识别到模型和人工验证"></p><p>图 1｜Task A–D 依次是准备、几何属性、解释性属性和验证。不能把整套流程看成一个模型一次输出所有真值。来源：原论文 Fig. 1。</p><p><img src="/posts/185f4ad2/fig3.webp" alt="建筑属性对应遥感、街景、GIS 和房产资料"></p><p>图 3｜实线、虚线分别标出主要数据来源和验证来源；方法框架不是逐栋字段完整性的保证。来源：原论文 Fig. 3。</p><p>屋顶模型 OCRNet 在七座城市、23,415 个手工标注屋顶的验证集上，分割 F1 为 89.93%。这是该验证口径中的查准与召回综合指标，不是 89.93% 的建筑逐栋轮廓完全正确，也不是年代、高度和功能的总准确率。比较其他产品时还要先对时间、范围和“一个建筑实例”的划分规则；把多个屋面拆成多个对象，也会抬高实例数，而不一定代表覆盖更全。</p><p><img src="/posts/185f4ad2/fig8.webp" alt="乌鲁木齐、北京、深圳的屋顶产品对照"></p><p>图 8｜上、中部比较各产品怎样画轮廓和误分对象；下部屋顶面积与实例数各读一条纵轴。来源：原论文 Fig. 8。</p><h2 id="估高度和猜功能，用的不是同一份答案"><a href="#估高度和猜功能，用的不是同一份答案" class="headerlink" title="估高度和猜功能，用的不是同一份答案"></a>估高度和猜功能，用的不是同一份答案</h2><p>高度模型的训练参照主要来自地图建筑楼层资料，不是对每个屋顶做激光或实地测量。作者按城市行政类型分组建模，表 4 各组 RMSE 约为 5.3–7.9 米，合并模型为 7.6 米。分组表现并非每组、每种指标都胜过合并；高层建筑往往更难估计。图里的外部产品基准也有自己的验证口径，不能拿两份不一定来自同一测量参考的误差直接排高低。</p><p><img src="/posts/185f4ad2/fig4.webp" alt="高度和功能模型的建筑、街区与城市特征"></p><p>图 4｜红色为功能模型相较高度模型额外使用的特征，包含已估的高度、楼层及兴趣点等。来源：原论文 Fig. 4。</p><p><img src="/posts/185f4ad2/fig9.webp" alt="各高度区间和城市类型的高度误差"></p><p>图 9｜五行是五种高度区间，A–E 是城市分组。RMSE、MAE 以米计，R² 无单位，虚线为外部产品参照。来源：原论文 Fig. 9。</p><p><img src="/posts/185f4ad2/supp5.webp" alt="多次训练所得高度误差和范围"></p><p>图 S5｜a 为合并模型，b–f 为分组模型；蓝、绿对应不同误差轴，阴影不等于实地高度的校准置信区间。来源：补充 Fig. S5。</p><p>功能估计给一栋楼一个主要用途，但训练标签常从同一地块的用途归到楼上。带底商的住宅、楼上是办公室的商业建筑，不能只靠一个标签讲清楚。图里住宅类别表现明显好于公共服务或大部分城市组的商业类别；还要留意，功能模型用到了估计高度，所以两个字段的误差可能一起出现。</p><p><img src="/posts/185f4ad2/fig10.webp" alt="六种主要用途在不同城市分组中的识别表现"></p><p>图 10｜住宅柱普遍较高，公共服务和商业在多组中较低，不能把住宅的成绩推广到其他类别。来源：原论文 Fig. 10。</p><h2 id="外墙有破损，不等于楼的结构不安全"><a href="#外墙有破损，不等于楼的结构不安全" class="headerlink" title="外墙有破损，不等于楼的结构不安全"></a>外墙有破损，不等于楼的结构不安全</h2><p>所谓质量主要是<strong>街景可见的外观问题</strong>。模型从街景中找墙面损坏、招牌或立面问题等，再把建筑附近的观察汇总给它。一处不整洁的街面可能同时影响邻近多栋楼的分数；没有街景的地方则应留作缺失，不能写成零问题。无论外观模型得分多高，都不等于能判定承重可靠、抗震合规或需要拆除。</p><p><img src="/posts/185f4ad2/fig5.webp" alt="六种可见外观问题与建筑邻域的街景汇总"></p><p>图 5｜a 放六种外观例图；b 示意一栋楼附近的不同街景点和年份。图量的是有影像支持的外观线索。来源：原论文 Fig. 5。</p><p>建筑年代同样有一个容易忘记的假设：建筑所在位置首次出现不透水地表，大体与建成时间接近。但先铺路、后建楼，或旧楼拆掉重建，都会让日期对不上。在聚合对照中，两种资料的年代正相关，但论文报告这套推断平均比房产记录早 8.7 年；不能从街区级相关得到逐栋年份的准确性。</p><p><img src="/posts/185f4ad2/fig6.webp" alt="不透水面首次出现年份与建筑年代字段"></p><p>图 6｜1986–2018 可逐年匹配，两端为 1985 年及以前、2018 年以后；后者不是一个明确竣工年。来源：原论文 Fig. 6。</p><p><img src="/posts/185f4ad2/supp7.webp" alt="街区平均年代在房产资料和 CMAB 之间的比较"></p><p>图 S7｜横轴为房产资料，纵轴为 CMAB，边缘为各自分布。趋势向上并不等于逐点相同。来源：补充 Fig. S7。</p><h2 id="三维图做出来以后，怎么知道哪里还能相信？"><a href="#三维图做出来以后，怎么知道哪里还能相信？" class="headerlink" title="三维图做出来以后，怎么知道哪里还能相信？"></a>三维图做出来以后，怎么知道哪里还能相信？</h2><p>作者另抽取 2,500 个样本做街景人工审查，进一步比较高度、功能和粗年代组等。街景可见的楼本来不是所有楼，人工也不能凭建筑照片读取精确竣工日期。补图中的多模态测试同样要分指标：正确类别进入前几个候选，与排在第一位，不是一种准确率。</p><p><img src="/posts/185f4ad2/supp6.webp" alt="街景人工审查的选点和建筑匹配"></p><p>图 S6｜a 标验证地区；b 示意建筑、街景及观测方向如何对应。验证主要能覆盖可从街面观察的对象。来源：补充 Fig. S6。</p><p><img src="/posts/185f4ad2/supp9.webp" alt="视觉语言模型微调前后的 Top-N 曲线"></p><p>图 S9｜a、b 为微调前后，横轴是允许的候选标签数；不同字段的首选与前多项命中率差别明显。来源：补充 Fig. S9。</p><p><img src="/posts/185f4ad2/fig7.webp" alt="同一北京片区的高度、功能、年代与外观展示"></p><p>图 7｜a 是样区；b–e 分别画高度、主要功能、年代与外观问题。逼真的三维拼接不代表各属性精度相同。来源：原论文 Fig. 7。</p><h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><ul><li>CMAB 在研究划定的 3,667 个空间城市中，把约 3,100 万个识别对象做成可连接多种属性的建筑图层。</li><li>屋顶、建筑高度、主要用途、年代与外观质量使用不同资料和验证标准，各类性能数字不能互相替代。</li><li>产品适合提出城市尺度的分析问题；年代、工程质量和单栋用途等高要求判断，还需要独立记录或现场核查。</li></ul><h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>CMAB 的价值是让我们不必止步于楼的轮廓：研究者可以在同一张底图上问楼有多高、可能做什么、是否值得再去看一眼。真正使用时，最好也给每列保留一张“来历表”，写清年份、覆盖、测量方式和验证尺度，避免把有用的代理误用为建筑档案。</p><h2 id="核心来源"><a href="#核心来源" class="headerlink" title="核心来源"></a>核心来源</h2><ul><li><a href="https://www.nature.com/articles/s41597-025-04730-5.pdf">期刊正式全文 PDF</a>及<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11903664/">开放存档</a>，正文图 1–10 及补充材料索引。</li><li><a href="https://doi.org/10.6084/m9.figshare.27992417.v2">CMAB 数据与代码归档 v2</a>，使用前建议对照字段说明和各项缺值定义。</li></ul><h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Yecheng Zhang 和 Huimin Zhao 为共同第一作者，均署名清华大学建筑学院。通讯作者 Ying Long 同时署名清华大学建筑学院及相关房地产和生态规划研究机构，以上按正式版列示。</p><h2 id="延伸思考"><a href="#延伸思考" class="headerlink" title="延伸思考"></a>延伸思考</h2><p><em>以下是 AI 基于论文结果所作的延伸，不属于原论文结论。</em></p><p>如果用它筛查老旧街区，可以先别给全城楼栋排一个“更新总分”。不妨分别做两张清单：一张是多个独立线索都指向问题的楼，另一张是很关键、但恰好没有街景或年代和档案冲突的楼。按两张清单安排核查，就不会因为地图看不见某栋楼，反而误判它最不需要调查。</p>]]></content>
-      
-      
+
+        <content type="html">&lt;style id=&quot;paper-figure-layout&quot;&gt;#articleContent img {display:block;margin:1.25rem auto;max-width:100%;height:auto;} .post-title {overflow-wrap:anywhere;}&lt;/style&gt;
+
+&lt;p&gt;Zhang, Y., Zhao, H. &amp;amp; Long, Y. (2025). CMAB: A Multi-Attribute Building Dataset of China. &lt;em&gt;Scientific Data&lt;/em&gt;, 12, 430. &lt;a href=&quot;https://doi.org/10.1038/s41597-025-04730-5&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;从卫星上看得见一栋楼的屋顶，看得出它是哪年建的吗？&quot;&gt;&lt;a href=&quot;#从卫星上看得见一栋楼的屋顶，看得出它是哪年建的吗？&quot; class=&quot;headerlink&quot; title=&quot;从卫星上看得见一栋楼的屋顶，看得出它是哪年建的吗？&quot;&gt;&lt;/a&gt;从卫星上看得见一栋楼的屋顶，看得出它是哪年建的吗？&lt;/h2&gt;&lt;p&gt;一座老厂拆掉后，原地建起了公寓。今天的影像能勾出新楼的屋顶，也许还能从街景辨出一楼的商铺。但如果用“这一块地何时第一次铺硬”来猜楼龄，地图上那栋刚落成的公寓，就可能被算成一栋老楼。&lt;/p&gt;
+&lt;p&gt;这正是读中国多属性建筑数据集（CMAB）时要分清的一件事。研究在 3,667 个按空间边界划定的城市区域里识别了约 3,100 万个建筑对象，并给它们匹配高度、功能、年代等信息。屋顶轮廓、高度和年代可以显示在同一张地图上，支撑它们的证据却各不相同。与房产记录相比，用地表变化推断的建筑年代平均偏早 8.7 年。&lt;/p&gt;
+&lt;h2 id=&quot;先有哪个屋顶，再给它填哪几列？&quot;&gt;&lt;a href=&quot;#先有哪个屋顶，再给它填哪几列？&quot; class=&quot;headerlink&quot; title=&quot;先有哪个屋顶，再给它填哪几列？&quot;&gt;&lt;/a&gt;先有哪个屋顶，再给它填哪几列？&lt;/h2&gt;&lt;p&gt;作者先从遥感影像中分割屋顶，把每个识别出的对象作为连接其他资料的单位。在七座城市的人工标注验证集中，屋顶分割的 F1 分数约为 90%。这个指标同时考虑多画和漏画，衡量的是屋顶识别表现；它不能代替对楼高、用途和年代的检验。研究覆盖的 3,667 个空间城市是按实体范围划出的区域，也不能读作 3,667 个行政市或一次全国逐栋普查。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/posts/185f4ad2/fig3.webp&quot; alt=&quot;图 3&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 3｜左边各行是建筑属性，中间是遥感、地理信息、街景和房产资料。沿实线看一项属性主要用什么来估，再沿虚线看用什么来验证。右侧三维建筑是这些属性放在一起后的展示。&lt;/p&gt;
+&lt;h2 id=&quot;为什么高楼的高度比低楼更难估？&quot;&gt;&lt;a href=&quot;#为什么高楼的高度比低楼更难估？&quot; class=&quot;headerlink&quot; title=&quot;为什么高楼的高度比低楼更难估？&quot;&gt;&lt;/a&gt;为什么高楼的高度比低楼更难估？&lt;/h2&gt;&lt;p&gt;有屋顶多边形之后，可以计算占地、形状和周围建筑的特征。研究用百度地图在 85 座城市提供的建筑楼层等资料作为高度参照，学习这些特征和楼高的关系，再把模型用于缺少高度的地方。因此，数据表中的高度是估计值。&lt;/p&gt;
+&lt;p&gt;用一个模型合并处理全部数据时，高度的均方根误差约为 7.6 米。这个指标对较大的误差更敏感，不能理解为每栋楼都只差 7.6 米。原图把建筑按高度分组后，高楼组以米计的误差明显更大。同样一项全国汇总指标，放到以低层住宅为主的街区和高层集中的商务区，用起来对应不同的不确定性。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/posts/185f4ad2/fig9.webp&quot; alt=&quot;图 9&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 9｜从上往下，建筑从 0–10 米组排到 100–500 米组。每行 A–E 是不同地区组，红柱为均方根误差、浅色柱为平均绝对误差，单位都是米。各行纵轴刻度不同，跨行比较应读柱上的数值。&lt;/p&gt;
+&lt;p&gt;用途又多一层推断。模型除了利用楼高和形态，还利用地块用途、兴趣点等地理信息。一栋住宅可以在底层开店，训练时归到楼上的地块标签却常常只有一个。图 10 中住宅的识别表现普遍较好，公共服务和商业类别在多组中较差；用住宅的成绩代表整张用途图，会高估它辨别其他类别的能力。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/posts/185f4ad2/fig10.webp&quot; alt=&quot;图 10&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 10｜横轴是住宅、工业、办公、公共服务、商业等用途，颜色区分地区组，纵轴是各用途的识别表现。先比较同一颜色在住宅、商业两栏的高度，再看这种差异在不同地区是否一致。&lt;/p&gt;
+&lt;h2 id=&quot;地表变硬的那一年，与楼建成的那一年相差多远？&quot;&gt;&lt;a href=&quot;#地表变硬的那一年，与楼建成的那一年相差多远？&quot; class=&quot;headerlink&quot; title=&quot;地表变硬的那一年，与楼建成的那一年相差多远？&quot;&gt;&lt;/a&gt;地表变硬的那一年，与楼建成的那一年相差多远？&lt;/h2&gt;&lt;p&gt;作者把建筑的位置与逐年不透水地表图层相交。某一位置首次显示为不透水地表，就为建筑年代提供一个线索。中间年份可以逐年匹配，序列两端只能归入“1985 年及以前”或“2018 年以后”。早年修过路、后来才盖楼，或同一位置发生拆建，都会使这个线索早于目前这栋楼的实际年代。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/posts/185f4ad2/fig6.webp&quot; alt=&quot;图 6&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 6｜左图是不同年份的地表分布，右图用建筑中心点与年度图层相交。下面的时间轴区分可逐年判读的区间和前后两个开放区间。&lt;/p&gt;
+&lt;p&gt;另一类容易被误读的字段是建筑质量。这里主要从街景识别外墙、立面或街面可见的问题，受拍摄位置和年份影响。它可以给现场走访提供线索，承重能力和抗震状况仍需工程检查。缺少街景的楼，也不能因此被归为外观良好。&lt;/p&gt;
+&lt;h2 id=&quot;研究结论&quot;&gt;&lt;a href=&quot;#研究结论&quot; class=&quot;headerlink&quot; title=&quot;研究结论&quot;&gt;&lt;/a&gt;研究结论&lt;/h2&gt;&lt;p&gt;CMAB 把原本分散在遥感影像、街景、地图与房产资料中的线索关联到建筑对象，便于在城市间比较屋顶、楼高、用途和年代。各项检验衡量的是不同误差：识别屋顶要看分割表现，估楼高要看相差多少米，推年代则要检查所用的地表历史能否代表现存建筑。&lt;/p&gt;
+&lt;h2 id=&quot;核心总结&quot;&gt;&lt;a href=&quot;#核心总结&quot; class=&quot;headerlink&quot; title=&quot;核心总结&quot;&gt;&lt;/a&gt;核心总结&lt;/h2&gt;&lt;p&gt;在约 3,100 万个对象上，CMAB 提供了比单纯建筑轮廓更丰富的城市图景。它可以帮助使用者发现成片高楼、住宅集中区或较早开发的地段。需要判断某一栋楼何时建成、主要做什么、是否需要整修时，应回到相应字段的数据来源。年代平均偏早 8.7 年，就是从城市地图走到单栋判断时不能跳过的一步。&lt;/p&gt;
+&lt;h2 id=&quot;核心来源&quot;&gt;&lt;a href=&quot;#核心来源&quot; class=&quot;headerlink&quot; title=&quot;核心来源&quot;&gt;&lt;/a&gt;核心来源&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://doi.org/10.1038/s41597-025-04730-5&quot;&gt;原论文及补充材料&lt;/a&gt; · &lt;a href=&quot;https://doi.org/10.6084/m9.figshare.27992417.v2&quot;&gt;CMAB 数据与代码，版本 2&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;百度地图建筑资料用于训练和核验高度。逐年不透水地表产品 GAIA 用于推断建筑年代，房产记录用于对照。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;作者介绍&quot;&gt;&lt;a href=&quot;#作者介绍&quot; class=&quot;headerlink&quot; title=&quot;作者介绍&quot;&gt;&lt;/a&gt;作者介绍&lt;/h2&gt;&lt;p&gt;Yecheng Zhang 和 Huimin Zhao 署名清华大学建筑学院，为共同第一作者。通讯作者 Ying Long 署名清华大学建筑学院、恒隆房地产研究中心及生态规划与绿色建筑教育部重点实验室。&lt;/p&gt;
+&lt;h2 id=&quot;延伸思考&quot;&gt;&lt;a href=&quot;#延伸思考&quot; class=&quot;headerlink&quot; title=&quot;延伸思考&quot;&gt;&lt;/a&gt;延伸思考&lt;/h2&gt;&lt;p&gt;&lt;em&gt;以下是 AI 基于论文结果所作的延伸，不属于原论文结论。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;如果街道要为老旧小区安排第一轮走访，地图上看起来最老的楼不一定是最值得先去的一栋。那座由老厂改建的新公寓可能被地表历史排得很靠前，而一栋缺少街景的旧住宅反倒没有任何醒目标记。地图真正能帮上忙的地方，是提示工作人员该带着什么问题去：这一片开发得早，现存的楼是不是同一批？回答这个问题，往往比给每栋楼算一个精确的更新优先分数更有价值。&lt;/p&gt;
+</content>
+
+
       <categories>
-          
+
           <category> Paper </category>
-          
+
       </categories>
-      
-      
+
+
         <tags>
-            
+
             <tag> 城市科学 </tag>
-            
+
             <tag> 建筑数据 </tag>
-            
+
             <tag> 多模态 </tag>
-            
+
         </tags>
-      
+
     </entry>
 <entry>
-      <title>2025-Commuting flow patterns across a triad of Chinese megacities: Evidence from Poisson gravity modeling using mobile device data</title>
+      <title>2025-Commuting flow patterns across a triad of Chinese megacities： Evidence from Poisson gravity modeling using mobile device data</title>
       <link href="posts/f281e90b/"/>
       <url>posts/f281e90b/</url>
-      
-        <content type="html"><![CDATA[<style id="paper-figure-layout">#articleContent img { display: block; margin: 1.25rem auto; max-width: 100%; max-height: 750px; height: auto; } .post-title { overflow-wrap: anywhere; }</style><h2 id="北京、上海、深圳的通勤，为什么不能共用一个距离系数？"><a href="#北京、上海、深圳的通勤，为什么不能共用一个距离系数？" class="headerlink" title="北京、上海、深圳的通勤，为什么不能共用一个距离系数？"></a>北京、上海、深圳的通勤，为什么不能共用一个距离系数？</h2><p>两座城市都可能有中心商务区和外围住宅区，但同样长的通勤距离，在两座城未必意味着同样少的通勤流。论文用北京、上海、深圳的网格数据比较距离、就业和住房等变量，并问同一座城里用一套平均关系是否足够。</p><p>论文名片｜Zhimin Xie、Bo Huang、Jixuan Cai、Harry F. Lee，<em>Commuting flow patterns across a triad of Chinese megacities: Evidence from Poisson gravity modeling using mobile device data</em>，Journal of Transport Geography 128，104380（2025）。<a href="https://doi.org/10.1016/j.jtrangeo.2025.104380">正式 DOI</a>。</p><h2 id="几千万个网格对里，大多没有观测流量"><a href="#几千万个网格对里，大多没有观测流量" class="headerlink" title="几千万个网格对里，大多没有观测流量"></a>几千万个网格对里，大多没有观测流量</h2><p>分析覆盖各城市建成区内的不同 1 公里网格，每个起点与终点组成有方向的区对。北京约 4,380 万对、上海约 3,284 万对、深圳约 246 万对，流量为正的只是其中一部分。手机记录经汇总得到通勤代理，不是完整交通调查。研究单位是网格对，不是单人，也不是某辆车的路径。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/f281e90b/fig1.png" alt="完整原论文图1"></p><p><em>图 1｜三城建成区和中心位置的比较。结论受研究边界与中心定义影响。</em></p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/f281e90b/fig2.png" alt="完整原论文图2"></p><p><em>图 2｜以区级年鉴对照手机估计的居住人口。两套人口统计接近，也不能验证每个网格对的通勤人数。</em></p><h2 id="引力模型为何把零也留在估计里？"><a href="#引力模型为何把零也留在估计里？" class="headerlink" title="引力模型为何把零也留在估计里？"></a>引力模型为何把零也留在估计里？</h2><p>泊松引力模型用计数形式估计从一格到另一格的预期流量，因此不必仅因没有观测到通勤就丢掉区对。道路距离和起终点属性都可以进入模型，但零流量也可能来自覆盖不足；不能把所有零都当成完全无需求。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/f281e90b/fig3.png" alt="完整原论文图3"></p><p><em>图 3｜三座城市分别展示起讫联系、居住端与工作端的汇总格局，避免把流入和流出当成一个量。</em></p><p>在所比较的标准化变量中，路网距离与预期流量的负向关系最大。商业设施、房价差与到中心的距离也是主要关联项。其他变量的系数方向并不都相同：工业兴趣点在北京和上海为负、深圳有一项略正，但正值很小；不宜把符号不同夸成同等幅度的政策效果。</p><h2 id="全市平均的距离衰减，会盖住什么？"><a href="#全市平均的距离衰减，会盖住什么？" class="headerlink" title="全市平均的距离衰减，会盖住什么？"></a>全市平均的距离衰减，会盖住什么？</h2><p>结果显示，在全市模型里，居住起点距中心更远、工作终点距中心更近，常与更大的预期通勤流相联系；这不表示每个通勤者都在向中心移动。作者再按起点或终点作空间分解，观察哪些关系跨区变化。起点层面的流量重叠指标 CPC 高于全市统一模型；CPC 是矩阵重叠，不是逐人通勤命中率，拟合表现也不是未来验证。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/f281e90b/fig4.png" alt="完整原论文图4"></p><p><em>图 4｜比较建模结果在各地的拟合表现；全市平均改进不代表每个网格都一样。</em></p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/f281e90b/fig5.png" alt="完整原论文图5"></p><p><em>图 5｜从居住起点看主要变量的空间系数，颜色变化显示一套平均关系可能压平地区差别。</em></p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/f281e90b/fig6.png" alt="完整原论文图6"></p><p><em>图 6｜从工作终点看对应的系数格局。居住端与工作端回答的问题不同，不宜逐色互换。</em></p><h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><p>三城范围内，路网距离都是突出的条件关联，部分建成环境关联因城市及起终点而异。空间细分可以提升该样本的流量拟合，但所得系数不能说明改变住房、就业用地或路网将造成多少通勤增减。</p><h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>引力模型能把数千万个网格对放到同一比较框架里，但比较的重点不是找一个适用于所有城市的距离常数。论文提示既要看跨城共有的距离衰减，也要看它在各城不同起终点上的变化，并保留样本覆盖、地图边界和因果解释的限制。</p><h2 id="核心来源"><a href="#核心来源" class="headerlink" title="核心来源"></a>核心来源</h2><ul><li><a href="https://doi.org/10.1016/j.jtrangeo.2025.104380">期刊正式 DOI</a>：本地正式出版 PDF，正文图 1–6 及附录表 A.1–A.4。引用图版时需核对出版社与底图许可。</li></ul><h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Zhimin Xie 为第一作者，与 Bo Huang、Jixuan Cai、Harry F. Lee 合作开展该研究，署名以正式论文为准。</p><h2 id="延伸思考"><a href="#延伸思考" class="headerlink" title="延伸思考"></a>延伸思考</h2><p><em>以下是 AI 基于论文结果所作的延伸，不属于原论文结论。</em></p><p>可用独立的汇总通勤调查，在相同的建成区边界下检验市中心定义或网格大小改变后，距离关系是否仍然一致。若某一城区的结论只在一种划分下成立，就应先报告这种不确定性，再讨论规划含义。</p>]]></content>
-      
-      
+
+        <content type="html">&lt;style id=&quot;paper-figure-layout&quot;&gt;#articleContent img {display:block;margin:1.25rem auto;max-width:100%;height:auto;} .post-title {overflow-wrap:anywhere;}&lt;/style&gt;
+
+&lt;p&gt;Xie, Z., Huang, B., Cai, J. &amp;amp; Lee, H. F. (2025). Commuting flow patterns across a triad of Chinese megacities: Evidence from Poisson gravity modeling using mobile device data. &lt;em&gt;Journal of Transport Geography&lt;/em&gt;, 128, 104380. &lt;a href=&quot;https://doi.org/10.1016/j.jtrangeo.2025.104380&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;离市中心越远，上班就越少往市中心去吗？&quot;&gt;&lt;a href=&quot;#离市中心越远，上班就越少往市中心去吗？&quot; class=&quot;headerlink&quot; title=&quot;离市中心越远，上班就越少往市中心去吗？&quot;&gt;&lt;/a&gt;离市中心越远，上班就越少往市中心去吗？&lt;/h2&gt;&lt;p&gt;设想两个住宅区，一个就在中心商务区附近，另一个离市中心二十公里。从第二个住宅区到市中心，路显然更远。可是，要判断这个住宅区的通勤有多依赖中心，还得看附近有哪些岗位、其他就业区又能吸引多少人。路程远近和一处居住区对中心的依赖，问的是两个不同的问题。&lt;/p&gt;
+&lt;p&gt;北京、上海和深圳的比较发现，三座城市的通勤流量总体都随路网距离增加而下降。但在逐个居住区比较就业去向时，中心对距其约 10–30 公里的居住区表现出尤其强的吸引力。这个距离带指住宅区到城市中心的距离，并非通勤者上班最常走的里程。&lt;/p&gt;
+&lt;h2 id=&quot;手机记录怎样变成两个网格间的通勤人数？&quot;&gt;&lt;a href=&quot;#手机记录怎样变成两个网格间的通勤人数？&quot; class=&quot;headerlink&quot; title=&quot;手机记录怎样变成两个网格间的通勤人数？&quot;&gt;&lt;/a&gt;手机记录怎样变成两个网格间的通勤人数？&lt;/h2&gt;&lt;p&gt;研究用腾讯 2023 年 5 月的设备定位请求推断居住地与工作地，把各城市建成区划为 1 公里见方的网格。每一对不同网格有方向：从 A 住区去 B 上班的人数，与从 B 出发去 A 的人数分开统计。这些计数来自手机样本的推断和校正，覆盖不到的行程也可能留下零值。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-02/posts/f281e90b/fig3.png&quot; alt=&quot;图 3&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 3｜三列依次为北京、上海、深圳。上排画网格间的通勤联系，中排按居住地汇总流出，下排按工作地汇总流入。对照后两排，可分清一个热点是许多人住在那里，还是许多人去那里工作。&lt;/p&gt;
+&lt;p&gt;北京的分析就包含约 4,380 万个有向网格对，其中许多没有观测到通勤。只挑有通勤的区对，会把问题悄悄换成“已知有人来往之后，人数相差多少”。论文用泊松伪极大似然估计（PPML）拟合引力模型，可以把有流量和零流量的区对都放进来。它用两格间的路网距离、起终点设施、房价差、各自距中心的距离等条件，估计这一方向的预期通勤流量。&lt;/p&gt;
+&lt;h2 id=&quot;全市用一个距离系数，哪一部分会被平均掉？&quot;&gt;&lt;a href=&quot;#全市用一个距离系数，哪一部分会被平均掉？&quot; class=&quot;headerlink&quot; title=&quot;全市用一个距离系数，哪一部分会被平均掉？&quot;&gt;&lt;/a&gt;全市用一个距离系数，哪一部分会被平均掉？&lt;/h2&gt;&lt;p&gt;在全市模型中，三城的路网距离都表现出突出的负向关联。可即使两对网格相隔同样远，从市中心住宅出发和从边缘住宅出发，周围可选的工作地点也不同。为看清这种差异，研究者固定一个居住网格，只比较它通往各就业网格的流量，然后换下一个居住网格重新估计。他们还反过来固定工作地，比较哪些住区向它输送通勤者。&lt;/p&gt;
+&lt;p&gt;这些分别估计出来的关系更贴近样本中的流量分布。以北京为例，把模型与参照的流量放在同一组网格对上，计算两者重合的程度（CPC，完全重合为 1），全市模型约为 0.56，按居住起点分别估计后约为 0.75。这里改善的是对该批流量的拟合，并未检验下一年还能否达到同样的表现。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-01/posts/f281e90b/fig4.png&quot; alt=&quot;图 4&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 4｜上排用一套全市参数，下排按居住起点分别估计。每一格的颜色对应从该格出发的预测流量与参照流量有多重合。先在同一城市上下对照，再比较三城。&lt;/p&gt;
+&lt;h2 id=&quot;从住区看中心，与从工作地看住区，为什么要画两张图？&quot;&gt;&lt;a href=&quot;#从住区看中心，与从工作地看住区，为什么要画两张图？&quot; class=&quot;headerlink&quot; title=&quot;从住区看中心，与从工作地看住区，为什么要画两张图？&quot;&gt;&lt;/a&gt;从住区看中心，与从工作地看住区，为什么要画两张图？&lt;/h2&gt;&lt;p&gt;固定居住地时，可以问，从这里出发的人流多大程度上集中到靠近中心的工作地。固定工作地时，问的则是，这里的岗位把哪些住区的人吸引了过来。一个就业点可以吸引较远的通勤者，却不一定是每个外围住区最重要的去向。把两张图分开，才能解释为什么城市有多个活动热点，市中心在通勤网络中仍然突出。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-03/posts/f281e90b/fig5.png&quot; alt=&quot;图 5&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 5｜每个着色网格都是一个居住起点。a–c 看目的地商业设施数量，d–f 看工作地距中心的距离，g–i 看起终点之间的路网距离，j–l 看两地房价差。颜色对应各因素的估计系数，不能读成通勤人数。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-01/posts/f281e90b/fig6.png&quot; alt=&quot;图 6&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 6｜这里每个着色网格换成工作终点。d–f 对应来通勤的居住地距中心多远，g–i 仍对应起终点之间的路网距离。和图 5 对读时，要留意地图上固定的是哪一端。&lt;/p&gt;
+&lt;p&gt;局部估计还显示，高密度地区的距离衰减通常较弱。也就是说，在这些地区，其他模型条件相近时，起终点间路网距离增加，通勤流量随之下降的幅度相对较小。这个地区层面的关联无法单独说明新增住宅、岗位或交通设施会怎样改变个人通勤。&lt;/p&gt;
+&lt;h2 id=&quot;研究结论&quot;&gt;&lt;a href=&quot;#研究结论&quot; class=&quot;headerlink&quot; title=&quot;研究结论&quot;&gt;&lt;/a&gt;研究结论&lt;/h2&gt;&lt;p&gt;三城都有距离衰减和中心吸引，但衰减有多强、中心对哪些住区最重要，取决于起点与终点的位置。按两个方向分别估计，可以看出一套全市平均参数遮住的差异。研究范围限于三座超大城市的建成区，中心的定义、样本覆盖和网格尺度都会影响比较。&lt;/p&gt;
+&lt;h2 id=&quot;核心总结&quot;&gt;&lt;a href=&quot;#核心总结&quot; class=&quot;headerlink&quot; title=&quot;核心总结&quot;&gt;&lt;/a&gt;核心总结&lt;/h2&gt;&lt;p&gt;研究把 2023 年 5 月手机记录推断的通勤汇总到 1 公里网格，用同一组地理与用地条件先拟合整座城市，再分别拟合各居住地和工作地。北京的流量重合度由约 0.56 升至 0.75，说明区分起点能更好地描述已有流量。要理解外围住宅与中心岗位的关系，只看通勤距离或一张就业热点图都不够，还需要看哪片住宅实际连向哪些工作地。&lt;/p&gt;
+&lt;h2 id=&quot;核心来源&quot;&gt;&lt;a href=&quot;#核心来源&quot; class=&quot;headerlink&quot; title=&quot;核心来源&quot;&gt;&lt;/a&gt;核心来源&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://doi.org/10.1016/j.jtrangeo.2025.104380&quot;&gt;原论文、表 2–3 及附录&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;腾讯位置服务提供设备定位数据，用于推断和汇总通勤。论文同时使用兴趣点、道路和房价资料描述网格及其联系。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;作者介绍&quot;&gt;&lt;a href=&quot;#作者介绍&quot; class=&quot;headerlink&quot; title=&quot;作者介绍&quot;&gt;&lt;/a&gt;作者介绍&lt;/h2&gt;&lt;p&gt;Zhimin Xie 和 Harry F. Lee 署名香港中文大学地理与资源管理学系，通讯作者 Bo Huang 署名香港大学地理系，Jixuan Cai 署名腾讯。&lt;/p&gt;
+&lt;h2 id=&quot;延伸思考&quot;&gt;&lt;a href=&quot;#延伸思考&quot; class=&quot;headerlink&quot; title=&quot;延伸思考&quot;&gt;&lt;/a&gt;延伸思考&lt;/h2&gt;&lt;p&gt;&lt;em&gt;以下是 AI 基于论文结果所作的延伸，不属于原论文结论。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;一座郊区新城宣布已有足够多的岗位，居民却仍觉得上班绕远。总数上“一人一个岗位”，并没有说明这些岗位由谁来做。把新城分别当作居住起点和工作终点，也许会看到两股擦肩而过的人流：本地人去中心上班，外地人来新城工作。如果确实如此，讨论重点就要从还差多少个岗位，转向现有岗位为何没有成为附近居民的选择。&lt;/p&gt;
+</content>
+
+
       <categories>
-          
+
           <category> Paper </category>
-          
+
       </categories>
-      
-      
+
+
         <tags>
-            
+
             <tag> 引力模型 </tag>
-            
+
             <tag> 空间异质性 </tag>
-            
+
             <tag> 多中心城市 </tag>
-            
+
             <tag> 通勤流 </tag>
-            
+
         </tags>
-      
+
     </entry>
 <entry>
-      <title>2025-Correlating urban spatial form and crowd spatiotemporal behavior: A case study of Lhasa, China</title>
+      <title>2025-Correlating urban spatial form and crowd spatiotemporal behavior： A case study of Lhasa, China</title>
       <link href="posts/zn6yk7739/"/>
       <url>posts/zn6yk7739/</url>
-      
-        <content type="html"><![CDATA[<style id="paper-figure-layout">#articleContent img { display: block; margin: 1.25rem auto; max-width: 100%; height: auto; } .post-title { overflow-wrap: anywhere; }</style><h2 id="同样是拉萨街区，白天热力为什么分布不同？"><a href="#同样是拉萨街区，白天热力为什么分布不同？" class="headerlink" title="同样是拉萨街区，白天热力为什么分布不同？"></a>同样是拉萨街区，白天热力为什么分布不同？</h2><p>老城的市场、宗教空间和广场离得很近，外围新区却可能要走几条大路才到服务设施。人在这些街区里活动的时间和范围，也许会和空间形态一起变化。论文用地图和热力图比较这种关系。它能指出哪里值得仔细看，却没有把“建得更密”当成一定会增加活力的已知结果。</p><p><strong>论文名片</strong>｜Zhengzheng Luo、Lia Marchi、Fangyu Chen、Yingzi Zhang、Jacopo Gaspari，<em>Correlating urban spatial form and crowd spatiotemporal behavior: A case study of Lhasa, China</em>，<em>Cities</em> 160，105812（2025），2 月 22 日在线发表。<a href="https://doi.org/10.1016/j.cities.2025.105812">DOI</a></p><h2 id="两套地图，一张描述空间，一张描述活动"><a href="#两套地图，一张描述空间，一张描述活动" class="headerlink" title="两套地图，一张描述空间，一张描述活动"></a>两套地图，一张描述空间，一张描述活动</h2><p>研究对象是拉萨约 <strong>234.62 平方公里的主城区</strong>，包括 14 个街道或乡镇，分析使用 50 米格网。形态侧从路网、站点、建筑和兴趣点等资料提取指标，在普通服务设施之外考虑宗教设施；活动侧则来自 2021 年冬季、过渡季和夏季各三天的百度热力图。每天 7 时至 24 时逐小时取图，共 162 张。这里的“热度”是平台活动信号，不是气温，也不是精确清点的到访人数。</p><p>为让证据图更便于查找，下面先放方法与研究背景，再看时空分布，最后看回归。图片与表格沿用论文的原有编号。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/zn6yk7739/fig1.png" alt="完整原图1"></p><p><strong>图 1｜</strong>柱轴按年显示纳入综述的论文数量；后期增加是检索样本里的现象，不等于整个学科都按相同幅度增长。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig2.png" alt="完整原图2"></p><p><strong>图 2｜</strong>按国家或地区汇总已选文献。分母仍是检索样本，不是各地人群活动记录。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/table1.png" alt="完整原表1"></p><p><strong>表 1｜</strong>主题归类与文献数，共九组。这里的条目是分类后的参考文献，不是拉萨空间单元。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/zn6yk7739/fig3.png" alt="完整原图3"></p><p><strong>图 3｜</strong>左侧先从地图得形态变量，右侧先从热力图得活动变量，再做空间关联和回归；先分别测两类量，才能避免把热度本身写进形态定义。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/table2.png" alt="完整原表2"></p><p><strong>表 2｜</strong>将基础形态变量分为路网、建筑和功能三类；拉萨分析另纳入宗教设施。原有栅格顶部的表号略截，数据行完整。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/fig4.png" alt="完整原图4"></p><p><strong>图 4｜</strong>全局回归用一套系数，地理加权回归允许各邻域系数不同。这种灵活性不自动等于因果识别。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/zn6yk7739/fig5.png" alt="完整原图5"></p><p><strong>图 5｜</strong>从区域区位放到主城区和 14 个编号单元；不是拉萨全市的行政范围。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig6.png" alt="完整原图6"></p><p><strong>图 6｜</strong>照片展示传统街巷、宗教空间、广场、商业、居住和绿地等例子；不是参与人数或改造效果的测量。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/table3.png" alt="完整原表3"></p><p><strong>表 3｜</strong>原文的设施类别和计数，如餐饮 4,195、交通 1,797；点位存在不代表服务能力或到访次数。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/table4.png" alt="完整原表4"></p><p><strong>表 4｜</strong>八个形态指标的定义与描述统计。原表部分数值量纲与普通物理口径不易对齐，不拿它直接反推建筑高度或最佳密度。</p><h2 id="热度从上午到傍晚变了，能不能说人从一处走到了另一处？"><a href="#热度从上午到傍晚变了，能不能说人从一处走到了另一处？" class="headerlink" title="热度从上午到傍晚变了，能不能说人从一处走到了另一处？"></a>热度从上午到傍晚变了，能不能说人从一处走到了另一处？</h2><p>不能。主图和放大图显示的是几个季节里某个钟点的聚合图层。没有把同一组居民的起点和终点配起来。以主城区作为尺度，活动较高的范围多集中在已有开发的中心，外围总体较弱但有局部热点；上午和傍晚之间的变化也不是各片区同步发生。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig7.png" alt="完整原图7"></p><p><strong>图 7｜</strong>不同日期、钟点的百度热力叠在城市建筑图上；色条读作平台活动强弱，不是实际人口数。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/zn6yk7739/fig8a.png" alt="完整原图8a"></p><p><strong>图 8a｜</strong>冬季样例的上午 9 时，主图和三个放大区展示热度在不同空间的分布。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig8b.png" alt="完整原图8b"></p><p><strong>图 8b｜</strong>同一冬季样例的下午 6 时。与上午比较的是两个截面的活动水平，不是同一群人从哪走到哪。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/fig9a.png" alt="完整原图9a"></p><p><strong>图 9a｜</strong>过渡季样例上午 9 时，三个放大区便于对照同一位置。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig9b.png" alt="完整原图9b"></p><p><strong>图 9b｜</strong>对应下午 6 时。更暖的颜色表示观测热度较高，不告诉我们活动目的。</p><h2 id="老城、成熟开发片区与外围，差别是怎样量出来的？"><a href="#老城、成熟开发片区与外围，差别是怎样量出来的？" class="headerlink" title="老城、成熟开发片区与外围，差别是怎样量出来的？"></a>老城、成熟开发片区与外围，差别是怎样量出来的？</h2><p>作者先用多个形态指标比较 14 个单元，再根据相似性得到老城、成熟开发和外围三组。之后比较各时段活动重心、热度分布与波动。相似形态不保证相同活动：两个片区的平均热度可以相近，一边稳定，另一边却只在某些时段形成局部高热。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/fig10.png" alt="完整原图10"></p><p><strong>图 10｜</strong>八幅地图分别画路网、站点、建筑密度、高度、容积率、设施密度、功能混合及宗教设施；相同色彩不可跨指标直接比较。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/zn6yk7739/fig11.png" alt="完整原图11"></p><p><strong>图 11｜</strong>比较 14 个编号单元的归一化形态指标，并列人口与面积作背景；纵轴不是实测建筑高度。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig12.png" alt="完整原图12"></p><p><strong>图 12｜</strong>a 是聚类树，b 是变量分布，c 标出三类片区。这是样本内的划分，不是所有城市都能沿用的分界。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/zn6yk7739/fig13.png" alt="完整原图13"></p><p><strong>图 13｜</strong>不同季节与日型的活动重心和标准差椭圆。椭圆表达热度的方向与离散程度，不是同一个人的活动轨迹。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/fig14.png" alt="完整原图14"></p><p><strong>图 14｜</strong>按编号片区比较高或次高热面积比例、热度均值和波动；热度高不必然意味着公共空间质量高。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig15.png" alt="完整原图15"></p><p><strong>图 15｜</strong>在冬季、过渡季和夏季比较一天之内的高热面积。时间尺度是所选日期，不是全年每小时的平均。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig16.png" alt="完整原图16"></p><p><strong>图 16｜</strong>分别比较热度均值和波动；面板使用分类比例，不能把波动当实际人流。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig17.png" alt="完整原图17"></p><p><strong>图 17｜</strong>从地图看热度均值和波动的局部差异，城市中心与外围并非各自内部均质。</p><p>这些图用的是所选日期，不能当作全年连续监测。老城和外围原有交通条件、人口构成、功能与平台覆盖不同，热度只能作为空间活动的代理；某处较暗，不等于没有需要服务的人。</p><h2 id="允许系数随地点变化，为什么拟合会变好？"><a href="#允许系数随地点变化，为什么拟合会变好？" class="headerlink" title="允许系数随地点变化，为什么拟合会变好？"></a>允许系数随地点变化，为什么拟合会变好？</h2><p>作者先检查活动热度是否空间聚集，再对照全局最小二乘（OLS）和地理加权回归（GWR）。后者按邻近样本估不同地方的系数，因此同一项变量在一个片区可以呈正关联，在另一片区可能不明显或反向。示例的全局拟合调整 R² 约 0.419，局部模型约 0.837；六时段局部模型约 0.833–0.842。它说明较灵活的模型在样本内更贴近数据，不是预测新日期或新城区已经验证到八成。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/table6.png" alt="完整原表6"></p><p><strong>表 6｜</strong>六种时间截面的全局 Moran’s I 均为正，支持相邻格网热度相似，并不检验建筑和热度之间的双变量因果。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/table7.png" alt="完整原表7"></p><p><strong>表 7｜</strong>工作日过渡季示例并列 OLS 和 GWR；两者的调整 R² 分别约 0.419 与 0.837，对比是样本内拟合。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/table5.png" alt="完整原表5"></p><p><strong>表 5｜</strong>原题提到椭圆，但列名实际是残差、Sigma、AICc、R² 等；这里按表的可见内容解读，不据它估计椭圆面积。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/table8.png" alt="完整原表8"></p><p><strong>表 8｜</strong>六种时间截面的 GWR 调整 R² 约 0.833–0.842。和表 7 的近似量级一致，但不是独立样本的准确率。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig18.png" alt="完整原图18"></p><p><strong>图 18｜</strong>局部 R² 的地图与片区汇总；高值只表示当地模型跟得上样本中的热度差异。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/fig19.png" alt="完整原图19"></p><p><strong>图 19｜</strong>同一指标在不同空间类型内的局部系数分布。八项变量单位不同，不宜横向按系数绝对值强行排名。</p><p>建筑密度、高度、设施密度和功能混合在许多局部比较中偏正，容积率较多偏负，但符号和大小有差异。模型没有识别把建筑提高几米、增加一类设施或改变路网之后会发生什么。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/table9.png" alt="完整原表9"></p><p><strong>表 9｜</strong>分季节和日型报告各变量系数的均值、离散与正负比例。局部关系并非全城同号。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/zn6yk7739/fig20.png" alt="完整原图20"></p><p><strong>图 20｜</strong>分别看多项形态指标的局部系数落在哪里；图色不是对应的建设政策效果。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/zn6yk7739/table10.png" alt="完整原表10"></p><p><strong>表 10｜</strong>表中相关的是形态变量和它对应的 GWR 局部系数，不是形态与热度的直接相关；外围的设施密度和功能混合未标显著。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig21.png" alt="完整原图21"></p><p><strong>图 21｜</strong>a–d 比较建筑密度、高度、设施密度和功能混合与各自局部估计系数。曲线峰值不等于观测到的最高客流，更不是经过干预验证的设计最优值。</p><h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><p>在所选的拉萨主城区、季节和日型中，活动热度与建成环境的关系具有明显的空间差异。局部模型揭示出全局平均容易掩盖的关系，但平台热度、片区定义、不同指标的口径与可能遗漏的变量，都限制因果解读。论文提供的是研究和复核优先级，不是一个适用于全城的密度或建筑高度处方。</p><h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>这篇研究把拉萨主城区的形态地图与几个季节的活动热力对照，发现老城、成熟开发区和外围不仅热度水平不同，形态与活动的关系也并不处处相同。允许局部关系变化能改进这批数据的拟合，但热力颜色不是人数，局部系数不是干预效果。地图最适合用来发现反常片区，再用相应时段的聚合观察核实。</p><h2 id="核心来源"><a href="#核心来源" class="headerlink" title="核心来源"></a>核心来源</h2><ul><li><a href="https://doi.org/10.1016/j.cities.2025.105812">Cities 正式论文</a>，25 页。按正式版保留图 1–21（8a/8b、9a/9b 分开）及表 1–10。期刊版权页为 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>；原图、数据来源与第三方地图须按各自署名和许可处理。本文沿用本地已有图像，不补绘表 2 顶部裁切。</li></ul><h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Zhengzheng Luo、Lia Marchi、Fangyu Chen 和 Jacopo Gaspari 署名博洛尼亚大学建筑系；Yingzi Zhang 署名西南交通大学建筑学院。Lia Marchi 为通讯作者。署名以正式期刊为准。</p><h2 id="延伸思考"><a href="#延伸思考" class="headerlink" title="延伸思考"></a>延伸思考</h2><p><em>以下是 AI 基于论文结果所作的延伸，不属于原论文结论。</em></p><p>若两个设施配置相近的街区，一个工作日晚间热度更高，可以先对照两地相同时段、天气下的聚合现场计数和服务营业时间。如果热力差异在现场对照中消失，优先核查平台覆盖；如果现场也出现同向差异，再分析空间形态和营业条件分别能解释多少。</p>]]></content>
-      
-      
+
+        <content type="html">&lt;style id=&quot;paper-figure-layout&quot;&gt;#articleContent img {display:block;margin:1.25rem auto;max-width:100%;height:auto;} .post-title {overflow-wrap:anywhere;}&lt;/style&gt;
+
+&lt;p&gt;Luo, Z., Marchi, L., Chen, F., Zhang, Y. &amp;amp; Gaspari, J. (2025). Correlating urban spatial form and crowd spatiotemporal behavior: A case study of Lhasa, China. &lt;em&gt;Cities&lt;/em&gt;, 160, 105812. &lt;a href=&quot;https://doi.org/10.1016/j.cities.2025.105812&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;两条街在地图上一样热，白天都一样忙吗？&quot;&gt;&lt;a href=&quot;#两条街在地图上一样热，白天都一样忙吗？&quot; class=&quot;headerlink&quot; title=&quot;两条街在地图上一样热，白天都一样忙吗？&quot;&gt;&lt;/a&gt;两条街在地图上一样热，白天都一样忙吗？&lt;/h2&gt;&lt;p&gt;设想两条街，一条从早到晚都有人，另一条只在傍晚集市开张时人多。把全天的热度平均下来，两条街可能得到相近的颜色，管理者要应付的却是两种截然不同的场面。研究拉萨人群活动的这篇论文，就把一个地方有多热闹、一天里变动有多大分开来量。&lt;/p&gt;
+&lt;p&gt;在研究所选日期中，拉萨老城有较大比例的区域持续表现为热点，外围街区的高热度覆盖通常较小，局部仍可形成活动中心。就连建筑密度、设施配置与活动热度之间的关系，也会随地点改变。&lt;/p&gt;
+&lt;h2 id=&quot;一张热力图能说什么，九天的图又能多说什么？&quot;&gt;&lt;a href=&quot;#一张热力图能说什么，九天的图又能多说什么？&quot; class=&quot;headerlink&quot; title=&quot;一张热力图能说什么，九天的图又能多说什么？&quot;&gt;&lt;/a&gt;一张热力图能说什么，九天的图又能多说什么？&lt;/h2&gt;&lt;p&gt;研究把拉萨主城区约 235 平方公里划成 50 米见方的网格。道路、建筑和兴趣点资料描述每格周围有什么；其中专门区分了宗教设施，让拉萨老城的一类重要空间不至于淹没在设施总数里。另一侧使用百度热力图，2021 年在冬季、过渡季和夏季各选三天，每天从早 7 时到午夜逐小时取图，共 162 张。&lt;/p&gt;
+&lt;p&gt;对同一个网格，先算一天的平均热度，再算各时刻围绕这个平均值波动多大。图上的热度是平台估计的人群活动强度，颜色本身不能换算成街上的具体人数。上午与傍晚的热点位置有变化，也不能据此认定是同一批人从一处走到了另一处。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-02/posts/zn6yk7739/fig17.png&quot; alt=&quot;图 17&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 17｜两张图看同一地区。上图的暖色表示冬季工作日平均热度较高，下图的暖色表示不同时刻的热度波动较大。对同一个位置上下对照，可以区分持续热闹与时段起伏。&lt;/p&gt;
+&lt;h2 id=&quot;老城和外围的差别，放到一起比才看得清&quot;&gt;&lt;a href=&quot;#老城和外围的差别，放到一起比才看得清&quot; class=&quot;headerlink&quot; title=&quot;老城和外围的差别，放到一起比才看得清&quot;&gt;&lt;/a&gt;老城和外围的差别，放到一起比才看得清&lt;/h2&gt;&lt;p&gt;作者按空间形态把 14 个街道或乡镇分成老城、成熟开发片区和外围三组。对每个单元，既看高热度及次高热度区域占本区面积的比例，也看平均热度和时段波动。这样一来，一个外围街区即使有一处很亮的热点，也不必因此被说成整个片区都像老城一样热闹。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-01/posts/zn6yk7739/fig14.png&quot; alt=&quot;图 14&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 14｜横轴为 14 个街道或乡镇，竖线分开三组。上排纵轴是两类热点合计的面积占比，中、下排分别给出热度均值和标准差。沿同一列往下读，比只比较各区最亮的点更有意义。&lt;/p&gt;
+&lt;h2 id=&quot;为什么同一项建筑指标不能套用全市？&quot;&gt;&lt;a href=&quot;#为什么同一项建筑指标不能套用全市？&quot; class=&quot;headerlink&quot; title=&quot;为什么同一项建筑指标不能套用全市？&quot;&gt;&lt;/a&gt;为什么同一项建筑指标不能套用全市？&lt;/h2&gt;&lt;p&gt;第一种回归让全市共用一套系数。例如，每个网格的建筑密度与热度都按同一个关系对应。第二种是地理加权回归（geographically weighted regression，GWR）：估计某处关系时，让附近网格对结果有更大影响，于是同样的建筑密度差异，在老城和外围可以对应不同的热度差异。&lt;/p&gt;
+&lt;p&gt;在过渡季工作日的比较中，全市模型的调整后决定系数约为 0.42，允许系数随地点变化后约为 0.84。这个提高说明同一批数据中确有一套全市平均关系描述不好的空间差异。它依然是样本内拟合；到另一个月份、或把一条街真的加密建设，热度会怎样变化，论文没有直接检验。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-03/posts/zn6yk7739/fig20.png&quot; alt=&quot;图 20&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 20｜每幅地图对应一种空间形态指标，颜色表示它与当地热度之间估计关系的方向和大小。先在同一面板比较老城和外围，再换下一项指标；各图图例不同。&lt;/p&gt;
+&lt;h2 id=&quot;研究结论&quot;&gt;&lt;a href=&quot;#研究结论&quot; class=&quot;headerlink&quot; title=&quot;研究结论&quot;&gt;&lt;/a&gt;研究结论&lt;/h2&gt;&lt;p&gt;在所选时段，老城、成熟开发区和外围的活动集中程度与昼夜波动存在差异。建筑形态和功能配置与热度的关联有明显的地方性。九天的平台样本可以帮助定位这些差别，尚不足以代表全年所有活动，更不能给出全城统一的最佳密度。&lt;/p&gt;
+&lt;h2 id=&quot;核心总结&quot;&gt;&lt;a href=&quot;#核心总结&quot; class=&quot;headerlink&quot; title=&quot;核心总结&quot;&gt;&lt;/a&gt;核心总结&lt;/h2&gt;&lt;p&gt;研究把拉萨的 162 张热力图与 50 米网格内的道路、建筑和设施相接，先比较各区何时热闹，再估计哪些空间特征与热度相伴。将均值与时段波动分开、把同一关系放回具体街区解释，能看见一张全天平均图所掩盖的差别。&lt;/p&gt;
+&lt;h2 id=&quot;核心来源&quot;&gt;&lt;a href=&quot;#核心来源&quot; class=&quot;headerlink&quot; title=&quot;核心来源&quot;&gt;&lt;/a&gt;核心来源&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://doi.org/10.1016/j.cities.2025.105812&quot;&gt;原论文、图表与数据说明&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;百度热力图用于描述分时段活动强度，道路、建筑与兴趣点资料用于描述街区形态和服务设施。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;作者介绍&quot;&gt;&lt;a href=&quot;#作者介绍&quot; class=&quot;headerlink&quot; title=&quot;作者介绍&quot;&gt;&lt;/a&gt;作者介绍&lt;/h2&gt;&lt;p&gt;Zhengzheng Luo、通讯作者 Lia Marchi、Fangyu Chen 和 Jacopo Gaspari 署名博洛尼亚大学建筑系，Yingzi Zhang 署名西南交通大学建筑学院。&lt;/p&gt;
+&lt;h2 id=&quot;延伸思考&quot;&gt;&lt;a href=&quot;#延伸思考&quot; class=&quot;headerlink&quot; title=&quot;延伸思考&quot;&gt;&lt;/a&gt;延伸思考&lt;/h2&gt;&lt;p&gt;&lt;em&gt;以下是 AI 基于论文结果所作的延伸，不属于原论文结论。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;安排保洁班次时，一张全天热度图容易让两条平均值相似的街得到相同排班。若其中一条街的高峰集中在傍晚，清晨和中午各巡一次就可能错过最需要人的时间。查看热度波动图可以帮助确定何时去现场；具体是集市散场、公交换乘还是别的活动带来压力，还得问当时在那里的人。&lt;/p&gt;
+</content>
+
+
       <categories>
-          
+
           <category> Paper </category>
-          
+
       </categories>
-      
-      
+
+
         <tags>
-            
+
             <tag> 城市形态 </tag>
-            
+
             <tag> 地理加权回归 </tag>
-            
+
             <tag> 百度热力图 </tag>
-            
+
         </tags>
-      
+
     </entry>
 <entry>
       <title>2025-Cross City Traffic Flow Generation via Retrieval Augmented Diffusion Model</title>
       <link href="posts/b1c4d5e6/"/>
       <url>posts/b1c4d5e6/</url>
-      
-        <content type="html"><![CDATA[<style id="paper-figure-layout">#articleContent img { display: block; margin: 1.25rem auto; max-width: 100%; max-height: 750px; height: auto; } .post-title { overflow-wrap: anywhere; }</style><h2 id="没有本地租车记录，一张地图能帮我们生成多少交通信息？"><a href="#没有本地租车记录，一张地图能帮我们生成多少交通信息？" class="headerlink" title="没有本地租车记录，一张地图能帮我们生成多少交通信息？"></a>没有本地租车记录，一张地图能帮我们生成多少交通信息？</h2><p>Li, Y., Wang, J., Yu, X., Wang, P. &amp; Huang, Q. Cross City Traffic Flow Generation via Retrieval Augmented Diffusion Model. <em>Advances in Neural Information Processing Systems</em> 38 (NeurIPS 2025). <a href="https://doi.org/10.52202/085713-2354">DOI：10.52202/085713-2354</a></p><p>想象一座城市刚开通共享单车，手里只有道路、人口和兴趣点地图。你想知道工作日上午，哪些街区的单车会被骑走、哪些街区会有车还回来。可以借用别的城市的记录，但两个同样靠近办公区的街区，早高峰未必有同样多的人骑车。难点不是找到另一座城市的流量，而是知道该借哪一段，又不能照抄到什么程度。</p><p>论文的办法是先让地理条件能跨城市比较，再按区域特征和日历时段，从有记录的城市检索流量片段，作为扩散模型的生成条件。四次留一城市实验里，生成结果在默认 24 小时窗口上优于列入比较的基线。这里留出的是目标城市历史流量，不是地图；生成的是区域流入与流出，不是哪一区骑到哪一区的起讫矩阵。</p><h2 id="同样是办公区，为什么不能直接把另一座城市的曲线搬过来？"><a href="#同样是办公区，为什么不能直接把另一座城市的曲线搬过来？" class="headerlink" title="同样是办公区，为什么不能直接把另一座城市的曲线搬过来？"></a>同样是办公区，为什么不能直接把另一座城市的曲线搬过来？</h2><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/b1c4d5e6/fig1.png" alt="图1：跨城地理特征与流量形态可对应，也可能错位"></p><p>图 1｜（a）芝加哥和多伦多各选出两个区域。按红、绿框跨城对照，兴趣点、道路和人口特征相近的某些区域，确实有相似的日内流量形状。（b）纽约和华盛顿特区的散点按地理特征排列，圈出的地区即使在表示上靠近，右侧的流量分布也不一定相近。这是例子，不是跨城相关系数。</p><p>从图里可以把难题拆成两件事。第一，相似的静态特征，在不同城市未必对应同类流量，这叫域偏移（domain shift）。第二，即使知道一个地方大概在哪个时段忙，地图上也没有一天的峰值和波动。作者把第一件事交给地理表示对齐，把第二件事交给历史序列检索。</p><p>实验用的是芝加哥、华盛顿特区、多伦多和纽约的共享单车记录。原始记录有租还车位置和时间，但模型只使用每个网格每小时的流入、流出总量。多伦多是 2020 年记录，其余三座城市是 2023 年；留出一城可能同时涉及跨年份差别。网格内的流量经插值、平滑和归一化再用于建模，结果不能直接读成实际车数。</p><h2 id="地图只提供静态特征，动态信息从哪儿来？"><a href="#地图只提供静态特征，动态信息从哪儿来？" class="headerlink" title="地图只提供静态特征，动态信息从哪儿来？"></a>地图只提供静态特征，动态信息从哪儿来？</h2><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig2.png" alt="图2：地理对齐、源城检索与条件扩散的完整流程"></p><p>图 2｜（A）用兴趣点、道路、人口和网格邻接编码区域，先做地理表示对齐。（B）借助对齐后的区域表示和指定的月份、星期、小时，从源城市找相似的历史序列，再把它们同地理和时间信息合成条件。（C）用条件扩散生成：训练时从源城市真实序列中学习去噪；生成时从噪声出发，得到目标网格的进出量序列。</p><p>先说对齐。作者用图 Transformer 编码每个网格及其邻居，再加两道约束。流量对齐（TFA）只用源城市：如果两个网格一段时期的平均流量很接近，就鼓励它们在表示空间中靠近。跨城市对齐（CCA）则同时使用源与目标地图，用最优传输（optimal transport）拉近两边的表示分布。前一步有源城市的流量作参照，后一步不需要目标城市流量，也没有人工标注某两个网格必须一一对应。</p><p>对齐后才能决定借谁的片段。给定目标网格和起始时刻，模型到源城市找同月、同星期几、同一小时开始的序列，再按区域表示的相似度取最接近的几条，默认取五条。先平均再编码，既保留参考序列的日内起伏，也降低某条记录特有的噪声。去噪扩散概率模型（DDPM）接收的条件由这段历史信号、目标网格表示和日历嵌入组成。输出不是复制某条检索结果，而是从随机噪声逐步生成的一段序列。</p><h2 id="留出一座城市时，比较的到底是哪种准确？"><a href="#留出一座城市时，比较的到底是哪种准确？" class="headerlink" title="留出一座城市时，比较的到底是哪种准确？"></a>留出一座城市时，比较的到底是哪种准确？</h2><p>四次实验每次用另外三座城市的历史流量训练，在留出城市上生成。主表是四座城市、两个流向、三项指标，共 24 个比较。共同部分指标 CPC 越高，生成与真实归一化流量重叠越大；归一化平均绝对误差 NMAE 和归一化均方根误差 NRMSE 越低越好。论文按区域、月份、星期和小时汇总后对照组均值，所以它衡量的是典型时段和区域的匹配，不是直接报告任一小时错了多少辆车。</p><p>主表中，CRAFT 在 24 个比较上均优于八种基线。比如纽约流入的 CPC 为 0.782，综合表现次佳的 GMEL 为 0.585，普通 DDPM 为 0.523；芝加哥流入是 0.785 对 GMEL 的 0.730，差距没纽约那么大。论文将相对八种基线平均水平的综合改进概括为 59.7%，相对 GMEL 为 22.5%。这些是跨指标比较的相对改进，不是准确率上涨相同的百分点。论文报告的是参数可调范围内的最好成绩，没有给出多次运行的波动区间。</p><h2 id="哪一步最有用，地图上的热点还在吗？"><a href="#哪一步最有用，地图上的热点还在吗？" class="headerlink" title="哪一步最有用，地图上的热点还在吗？"></a>哪一步最有用，地图上的热点还在吗？</h2><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig3.png" alt="图3：地理对齐、时间嵌入与历史检索的消融"></p><p>图 3｜上排（a–c）是流入，下排（d–f）是流出，各自从左到右为 CPC、NMAE、NRMSE。每个面板单独认图例；去掉地理对齐的损失通常最大，其次看去掉日历嵌入和检索序列。纵轴不从零起，比较方向比凭柱高估算差值更稳妥。</p><p>完整模型的成绩不能全算到检索头上。去掉地理对齐后，区域表示同时失去了跨城比较的基础；去掉月份、星期和小时的嵌入，一般比只去掉源城检索序列损失更明显。检索仍有帮助，但要在一个已经知道时间和地点的生成器上衡量它额外贡献了什么。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig4.png" alt="图4：纽约作为留出城市时两种对齐的表示对比"></p><p>图 4｜这是纽约留出时的 t-SNE 可视化。（a、b）按归一化对数流量着色，对照同时开启两种对齐和只做跨城对齐；（c、d）按源城蓝色、目标城橙色着色，对照同时开启两种和只做流量对齐。点云重叠说明降维图上更接近，不验证两个具体网格功能完全一致。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig5.png" alt="图5：芝加哥真实归一化流入与不同生成模型的热点分布"></p><p>图 5｜从左到右是（a）真实流入，（b）CRAFT，（c）CGAN，（d）GMEL，（e）DDPM。看中部偏南的高值核心是否保留，不要从颜色读出车辆数。空间热点接近，是对主表的视觉补充，不等于同一地点的逐小时流量也正确。</p><p>论文还用生成序列训练 LSTM 和 Transformer，再拿目标城市的真实流量测试。与同样的预测器直接用真实流量训练相比，CRAFT 生成数据训练出的预测器在 32 项对照中平均误差高约 10.4%。例如芝加哥流入、LSTM 的 MAE 是真实训练 0.102，CRAFT 训练 0.109，普通 DDPM 训练 0.117。这说明合成序列保留了可供预测器利用的结构，但真实训练数据仍然更有用，误差也以归一化流量计。</p><h2 id="从一天延长到一周，短窗口的结果能带过去吗？"><a href="#从一天延长到一周，短窗口的结果能带过去吗？" class="headerlink" title="从一天延长到一周，短窗口的结果能带过去吗？"></a>从一天延长到一周，短窗口的结果能带过去吗？</h2><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig6.png" alt="图6：编码器层数、时间维度和地理维度的流入敏感性分析"></p><p>图 6｜（a、d）改编码器层数，（b、e）改时间嵌入维度，（c、f）改地理表示维度；上排 NRMSE，下排 CPC。四条线对应四座城市。试过的几档参数没有单调变好，不代表所有参数和所有城市都一样稳。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig7.png" alt="图7：把流入序列延长到一周时各模型的表现"></p><p>图 7｜每三幅对应一城，从（a）到（l）依次是芝加哥、华盛顿特区、多伦多、纽约，每组读取 CPC、NMAE、NRMSE。蓝色是 CRAFT。看同一城市蓝线往右怎样变，比比不同面板的线高更有意义。</p><p>生成窗口延长到 168 小时时，多伦多流入的 CPC 仍约 0.800；芝加哥流入在 144 小时时约 0.777，到 168 小时却降至 0.645。这个对照表明，能生成一整周不等于每座城市都能保住一天的水平。论文没有测试超过一周，也没有比较把同一周拆成七段来生成能否避免这类下滑。</p><h2 id="附录：哪些比较在更多面板里重复？"><a href="#附录：哪些比较在更多面板里重复？" class="headerlink" title="附录：哪些比较在更多面板里重复？"></a>附录：哪些比较在更多面板里重复？</h2><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig8.png" alt="图8：编码器层数对流入与流出各项指标的影响"></p><p>图 8｜（a–c）流入的 CPC、NMAE、NRMSE；（d–f）为流出的同三项指标。各城从 1 到 4 层的曲线整体较平。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/b1c4d5e6/fig9.png" alt="图9：时间嵌入维度对流入与流出各项指标的影响"></p><p>图 9｜面板顺序同图 8，横轴换成时间嵌入维度；从 64 加到 256 维并不保证误差下降。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig10.png" alt="图10：地理表示维度对流入与流出各项指标的影响"></p><p>图 10｜面板顺序同图 8，横轴换成地理表示维度。部分曲线仍有起伏，增维不是可靠的单向优化。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig11.png" alt="图11：四座城市真实流量和八种基线及CRAFT的地图对比"></p><p>图 11｜四组编号分别为芝加哥 1–10、华盛顿特区 11–20、多伦多 21–30、纽约 31–40。每组首图是真实流量、末图是 CRAFT，中间为八种基线。用各城真实图与本城生成图比较热点，而不是跨城比较颜色深浅。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig12.png" alt="图12：四城轮流留出时对齐前后表示空间的完整对照"></p><p>图 12｜每行从左到右是完整模型与仅 CCA 的流量着色对照、完整模型与仅 TFA 的来源着色对照。行依次为（a–d）芝加哥、（e–h）华盛顿特区、（i–l）多伦多、（m–p）纽约。可对照不同城市中目标点与源点怎样靠近，点云形状不是地理形状。</p><h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><ul><li>在四座城市的共享单车实验中，地理对齐和源城市历史检索能帮助生成留出城市的归一化网格流量；默认 24 小时窗口的结果优于论文列出的基线。</li><li>地理对齐在消融里贡献最明显；只看检索效果，会漏掉地理与日历信息本来就提供的线索。生成数据能训练出有用的预测器，但尚未追平直接使用真实流量训练。</li><li>目标城市的地图已参与预训练。输出只有进出总量，不能推断每趟车从哪儿骑到哪儿，也没有验证完全未见地图的城市或超过一周的窗口。</li></ul><h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>CRAFT 解决的是一个限定清楚的冷启动问题：已知新城市地图，没有它的流量标签，能不能借其他城市的共享单车记录补出网格时间序列？模型先学会跨城比较区域，再用同类地区和同一时段的历史帮助去噪生成。实验支持把这种序列用作分析或预测的初步材料，却不能用相似的热图代替真实车辆计数，更不能从进出量补出没有验证过的起讫关系。</p><h2 id="核心来源"><a href="#核心来源" class="headerlink" title="核心来源"></a>核心来源</h2><ul><li><a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/654f8bf54c8ad618dcca6cd43dd0830f-Abstract-Conference.html">NeurIPS 正式论文页</a>与<a href="https://papers.neurips.cc/paper_files/paper/2025/file/654f8bf54c8ad618dcca6cd43dd0830f-Paper-Conference.pdf">正式全文 PDF</a>。正文图 1–7；附录图 8–12。</li><li><a href="https://github.com/lyd1881310/CRAFT">作者的 CRAFT 代码与处理后数据入口</a>。原始共享单车数据的四城来源列在论文脚注；地理数据来自 <a href="https://www.openstreetmap.org/">OpenStreetMap</a> 与 <a href="https://www.worldpop.org/">WorldPop</a>。</li></ul><h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Yudong Li、Xie Yu、Peiyu Wang 署名北京航空航天大学计算机学院；通讯作者 Jingyuan Wang 还署名该校经济管理学院和工信部数据智能与管理重点实验室。Qian Huang 署名华为技术有限公司全球技术服务部。</p><h2 id="延伸思考"><a href="#延伸思考" class="headerlink" title="延伸思考"></a>延伸思考</h2><p><em>以下是 AI 基于论文结果所作的延伸，不属于原论文结论。</em></p><p>如果要用在一座真正新加入的城市，可以先冻结编码器，让这座城市的地图也到推理时才出现，然后比较三种做法：只给地图和日历、再给检索片段、最后允许目标地图参与对齐。三组一律不给目标历史流量训练，只在评估时用真实数据。这样能分开知道「别城同一时段的记录是否有用」与「事先把新城市地图放进对齐是否有用」。还应单独核对通勤高峰的绝对车数：如果仅仅归一化形状贴近，就不该把模型产物直接转成还车点或投放建议。</p>]]></content>
-      
-      
+
+        <content type="html">&lt;style id=&quot;paper-figure-layout&quot;&gt;#articleContent img {display:block;margin:1.25rem auto;max-width:100%;height:auto;} .post-title {overflow-wrap:anywhere;}&lt;/style&gt;
+
+&lt;p&gt;Li, Y., Wang, J., Yu, X., Wang, P. &amp;amp; Huang, Q. (2025). Cross City Traffic Flow Generation via Retrieval Augmented Diffusion Model. &lt;em&gt;Advances in Neural Information Processing Systems&lt;/em&gt;, 38. &lt;a href=&quot;https://doi.org/10.52202/085713-2354&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;没有一笔本地租车记录，新城市的早高峰从哪里借？&quot;&gt;&lt;a href=&quot;#没有一笔本地租车记录，新城市的早高峰从哪里借？&quot; class=&quot;headerlink&quot; title=&quot;没有一笔本地租车记录，新城市的早高峰从哪里借？&quot;&gt;&lt;/a&gt;没有一笔本地租车记录，新城市的早高峰从哪里借？&lt;/h2&gt;&lt;p&gt;假设一座城市准备开通共享单车。运营方知道住宅区、写字楼和地铁站在哪里，却没有本地记录能说明周一早晨哪些地方会大量借车、哪些地方会集中还车。拿另一座城市的数据来借鉴，首先得回答一个问题：应该借用哪个街区、哪个时段的经验？&lt;/p&gt;
+&lt;p&gt;CRAFT 的做法是在城市之间寻找地理条件和时段都可比的片段，再让模型生成新的流量序列。在芝加哥、华盛顿特区、多伦多和纽约轮流留出的实验中，它生成的一天内的流入和流出分布整体优于论文列出的基线。它回答的是每个网格何时有车进、有车出，没有提供任意两格之间的完整骑行量。&lt;/p&gt;
+&lt;h2 id=&quot;怎样判断两座城市里哪些街区可以互相借鉴？&quot;&gt;&lt;a href=&quot;#怎样判断两座城市里哪些街区可以互相借鉴？&quot; class=&quot;headerlink&quot; title=&quot;怎样判断两座城市里哪些街区可以互相借鉴？&quot;&gt;&lt;/a&gt;怎样判断两座城市里哪些街区可以互相借鉴？&lt;/h2&gt;&lt;p&gt;模型先用人口、道路、兴趣点和周边区域的空间关系来表示网格。跨城对齐把这些信息放在可比较的尺度上，让一个城市的居住区有机会与另一城功能相近的地区匹配。这个阶段能看到目标城市的地图；留出的是这座城市的历史骑行流量。&lt;/p&gt;
+&lt;p&gt;对某个目标网格和待生成时段，模型从有记录的源城市中检索相关历史流量片段。日历告诉它这是几月、星期几、几点，网格特征告诉它这是怎样的地点。扩散模型（diffusion model）以这些信息为条件，从噪声逐步还原一段可能的流量。因此，源城历史提供了参考，目标序列仍由生成模型估计。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig2.png&quot; alt=&quot;图 2&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 2｜从左向右读。左侧把人口、设施和路网变成能跨城比较的区域表示；中间检索源城的历史片段；右侧结合地理、时段和检索结果，逐步生成目标区域的流量。&lt;/p&gt;
+&lt;h2 id=&quot;一张看起来合理的热图，怎样检验？&quot;&gt;&lt;a href=&quot;#一张看起来合理的热图，怎样检验？&quot; class=&quot;headerlink&quot; title=&quot;一张看起来合理的热图，怎样检验？&quot;&gt;&lt;/a&gt;一张看起来合理的热图，怎样检验？&lt;/h2&gt;&lt;p&gt;四轮实验每次保留一城的实际流量作对照，用其余三城提供流量训练样本。看芝加哥流入，默认 24 小时窗口下，CRAFT 的流量重合指标 CPC 约为 0.79，完全重合时为 1。比较的是经归一化的网格流量分布；仅凭这个数，无法给某个还车点报出明天早晨需要预留的确切车位数。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-03/posts/b1c4d5e6/fig5.png&quot; alt=&quot;图 5&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 5｜a 是芝加哥的参照流入热图，b 是 CRAFT，c–e 是三个比较模型。颜色表示归一化后的流入强度。先找 a 的热点和外围，再看各方法是否把高值放在相近街区，而非只比整体颜色够不够亮。&lt;/p&gt;
+&lt;p&gt;移除不同组件后，表现下降的幅度也不同。跨城地理对齐的作用尤其明显。在已经提供地点和日历信息的模型上，再加入源城历史检索有额外帮助；因而不能把完整模型的全部优势都算在检索头上。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-02/posts/b1c4d5e6/fig3.png&quot; alt=&quot;图 3&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 3｜各组柱子比较完整方法和不同组件被移除的版本。上排是流入，下排是流出；每排分别看重合度和两种误差。重合度越高越好，误差越低越好。&lt;/p&gt;
+&lt;h2 id=&quot;合成记录能替真记录做多少事？&quot;&gt;&lt;a href=&quot;#合成记录能替真记录做多少事？&quot; class=&quot;headerlink&quot; title=&quot;合成记录能替真记录做多少事？&quot;&gt;&lt;/a&gt;合成记录能替真记录做多少事？&lt;/h2&gt;&lt;p&gt;作者用合成序列训练另一个预测器，再把预测器放到目标城市的真实观测上测试。以芝加哥流入为例，同样使用长短期记忆网络（LSTM），真实数据训练的平均绝对误差为 0.102，CRAFT 合成数据训练为 0.109，普通扩散模型合成数据训练为 0.117。这几个数使用同一归一化口径。CRAFT 保留了足以帮助预测的节律，真实记录训练的模型仍然更准。&lt;/p&gt;
+&lt;p&gt;窗口延长后，各城也没有同步变化。生成整周时，多伦多的流入重合度仍约为 0.80，芝加哥则约为 0.65。在一天窗口上表现好的模型，要生成完整一周，得把工作日、周末及连续几天的变化都接起来。&lt;/p&gt;
+&lt;h2 id=&quot;研究结论&quot;&gt;&lt;a href=&quot;#研究结论&quot; class=&quot;headerlink&quot; title=&quot;研究结论&quot;&gt;&lt;/a&gt;研究结论&lt;/h2&gt;&lt;p&gt;目标城市有地图但缺少历史流量时，模型可以利用别城的地理和时间规律生成有参考价值的网格流量。四城留出、组件对照和下游预测都提供了支持；更长时段的表现仍因城市而异。实验没有验证一座连地图都未参与预训练的新城市，也没有由网格进出总量还原具体的骑行路线。&lt;/p&gt;
+&lt;h2 id=&quot;核心总结&quot;&gt;&lt;a href=&quot;#核心总结&quot; class=&quot;headerlink&quot; title=&quot;核心总结&quot;&gt;&lt;/a&gt;核心总结&lt;/h2&gt;&lt;p&gt;CRAFT 先找跨城可比的街区，再按时间和地点检索源城历史，为目标网格生成流入或流出序列。它在四座城市的日内生成实验里取得较好的分布拟合，合成记录也能训练出有用的预测器。若问题是具体地点需要多少辆车，仍须用真实客流校准从相对强弱到绝对数量的那一步。&lt;/p&gt;
+&lt;h2 id=&quot;核心来源&quot;&gt;&lt;a href=&quot;#核心来源&quot; class=&quot;headerlink&quot; title=&quot;核心来源&quot;&gt;&lt;/a&gt;核心来源&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://proceedings.neurips.cc/paper_files/paper/2025/hash/654f8bf54c8ad618dcca6cd43dd0830f-Abstract-Conference.html&quot;&gt;NeurIPS 正式论文&lt;/a&gt; · &lt;a href=&quot;https://github.com/lyd1881310/CRAFT&quot;&gt;作者代码与数据说明&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;四城共享单车记录用于训练和检验流量。地理输入包括 &lt;a href=&quot;https://www.openstreetmap.org/&quot;&gt;OpenStreetMap 路网与设施&lt;/a&gt; 和 &lt;a href=&quot;https://www.worldpop.org/&quot;&gt;WorldPop 人口数据&lt;/a&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;作者介绍&quot;&gt;&lt;a href=&quot;#作者介绍&quot; class=&quot;headerlink&quot; title=&quot;作者介绍&quot;&gt;&lt;/a&gt;作者介绍&lt;/h2&gt;&lt;p&gt;Yudong Li、Jingyuan Wang、Xie Yu 和 Peiyu Wang 署名北京航空航天大学计算机学院。通讯作者 Jingyuan Wang 同时署名该校经济管理学院和工信部数据智能与管理重点实验室。Qian Huang 署名华为技术有限公司全球技术服务部。&lt;/p&gt;
+&lt;h2 id=&quot;延伸思考&quot;&gt;&lt;a href=&quot;#延伸思考&quot; class=&quot;headerlink&quot; title=&quot;延伸思考&quot;&gt;&lt;/a&gt;延伸思考&lt;/h2&gt;&lt;p&gt;&lt;em&gt;以下是 AI 基于论文结果所作的延伸，不属于原论文结论。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;试运营第一天，合成热图也许能帮运营方决定派人去哪个地铁口观察，却未必能决定在那里一次投放二十辆还是五十辆车。前一个问题只要对热点的相对位置判断得好，后一个问题还取决于当地骑行习惯、车位和票价。先把观察人员派对地方，再用第一批真实借还记录决定投放数量，正好用到了这类地图最有把握的一部分。&lt;/p&gt;
+</content>
+
+
       <categories>
-          
+
           <category> Paper </category>
-          
+
       </categories>
-      
-      
+
+
         <tags>
-            
+
             <tag> 共享单车 </tag>
-            
+
             <tag> 交通流量 </tag>
-            
+
             <tag> 跨城市生成 </tag>
-            
+
             <tag> 扩散模型 </tag>
-            
+
             <tag> 检索增强 </tag>
-            
+
         </tags>
-      
+
     </entry>
 <entry>
       <title>2025-Deciphering spatiotemporal patterns and mobility network of outdoor jogging utilizing large-scale GPS trajectory data</title>
       <link href="posts/53f7f8a8/"/>
       <url>posts/53f7f8a8/</url>
-      
-        <content type="html"><![CDATA[<style id="paper-figure-layout">#articleContent img {display:block;margin:1.25rem auto;max-width:100%;height:auto;} .post-title {overflow-wrap:anywhere;}</style><h2 id="北京人什么时候跑步，跑步地图才不会被日均值骗过？"><a href="#北京人什么时候跑步，跑步地图才不会被日均值骗过？" class="headerlink" title="北京人什么时候跑步，跑步地图才不会被日均值骗过？"></a>北京人什么时候跑步，跑步地图才不会被日均值骗过？</h2><p>论文名片｜Wei Yang、Chengsi Wu、Yongchuan Zhang、Yiming Pan、Xuefeng Xie、Zongshun Tian，<em>Deciphering spatiotemporal patterns and mobility network of outdoor jogging utilizing large-scale GPS trajectory data</em>，<em>Cities</em> 165（2025）：106185。<a href="https://doi.org/10.1016/j.cities.2025.106185">DOI：10.1016/j.cities.2025.106185</a>。</p><p>同一条步道，平日晚上和周末早上可能是完全不同的场景。把所有跑步数据加成一张年度热力图，能看见热门片区，却容易错过人们在什么时候去、是绕圈还是从一处跑向另一处。北京这项研究从时间规律和起讫网络两边观察跑步，不把某一条轨迹当作城市规律。</p><h2 id="一整年的应用记录，能看到哪些跑步？"><a href="#一整年的应用记录，能看到哪些跑步？" class="headerlink" title="一整年的应用记录，能看到哪些跑步？"></a>一整年的应用记录，能看到哪些跑步？</h2><p>样本来自 35,796 名应用用户一年内的跑步 GPS 记录，论文区分工作日约 27.3 万次和周末约 10.6 万次记录。两类日期天数不同，不能直接用总次数下结论。应用用户也不等于北京所有跑步者：没使用应用、没带设备或不愿记录的人可能缺失。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/53f7f8a8/fig1.png" alt="图 1：时间与网络的两条分析线"></p><p>图 1｜时间与网络的两条分析线。一个找反复出现的时间空间组合，一个看汇总起终点的组织。<br><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/53f7f8a8/fig2.png" alt="图 2：研究区域和 GPS 汇总示意"></p><p>图 2｜研究区域和 GPS 汇总示意。仅用于样本覆盖背景，不解读放大图中的原始路线。<br><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/53f7f8a8/fig3.png" alt="图 3：时间、星期和空间如何放在一起"></p><p>图 3｜时间、星期和空间如何放在一起。分解示意把多维数据归纳成若干模式，不等于划出固定人群。</p><h2 id="为什么工作日和周末不是同一张日程表？"><a href="#为什么工作日和周末不是同一张日程表？" class="headerlink" title="为什么工作日和周末不是同一张日程表？"></a>为什么工作日和周末不是同一张日程表？</h2><p>工作日出现早晚峰，晚峰记录多于早峰；周末的早峰约晚一小时。论文归纳出三类小时模式、两类按日模式和五类空间模式。它们是在同一批观察里拟合出的成分，可以并存或叠加，不是全市只有三种跑步习惯。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/53f7f8a8/fig4.png" alt="图 4：周内时间、里程、时长及空间分布"></p><p>图 4｜周内时间、里程、时长及空间分布。不同面板单位不同；比较峰值应留意日期基数。<br><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/53f7f8a8/fig5.png" alt="图 5：分时段的汇总起点和终点"></p><p>图 5｜分时段的汇总起点和终点。颜色表示研究统计中的空间密度，并不定位个人。<br><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/53f7f8a8/fig6.png" alt="图 6：分解复杂度比较"></p><p>图 6｜分解复杂度比较。曲线比较模型组合，判断保留几个成分会影响所见模式。<br><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/53f7f8a8/fig7.png" alt="图 7：小时和按日的模式"></p><p>图 7｜小时和按日的模式。横轴分别是一天内的时间与星期，不能把一种曲线读成另一种。<br><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/53f7f8a8/fig8.png" alt="图 8：五类空间成分"></p><p>图 8｜五类空间成分。颜色表示相对权重，而非实测客流人数。</p><h2 id="在同一处跑圈和跑向另一处，是一回事吗？"><a href="#在同一处跑圈和跑向另一处，是一回事吗？" class="headerlink" title="在同一处跑圈和跑向另一处，是一回事吗？"></a>在同一处跑圈和跑向另一处，是一回事吗？</h2><p>起讫网络按网格汇总。一批记录的起点与终点在同一格，另一批则连接不同网格。前者可以反映就地跑圈，但同一格结束并不保证路径是圆形。不同出行结构的连接中心和网络社群也会变化，尤其在不同峰段和日期类型下；它们反映样本在城市里的组织方式，不是行政区边界。</p><p><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/53f7f8a8/fig9.png" alt="图 9：跑步起讫网络"></p><p>图 9｜跑步起讫网络。左图保留地理位置，右图只展示连接关系。<br><img src="https://xiaoyue-hou.github.io/paper-figures-03/posts/53f7f8a8/fig10.png" alt="图 10：网络节点的多类统计"></p><p>图 10｜网络节点的多类统计。颜色反映不同的连接特征，不能把所有指标都解释成流量。<br><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/53f7f8a8/fig11.png" alt="图 11：同格起讫和跨格连接的对照"></p><p>图 11｜同格起讫和跨格连接的对照。比较两类汇总连接，不做线路复原。<br><img src="https://xiaoyue-hou.github.io/paper-figures-01/posts/53f7f8a8/fig12.png" alt="图 12：网络社群及局部示意"></p><p>图 12｜网络社群及局部示意。同色指统计分组，不表示实际社交或固定居民群。<br><img src="https://xiaoyue-hou.github.io/paper-figures-02/posts/53f7f8a8/fig13.png" alt="图 13：分时段的网络社群"></p><p>图 13｜分时段的网络社群。比较高峰、平峰、工作日和周末时，不把小样本未画出的节点当作没有跑步。</p><h2 id="研究结论"><a href="#研究结论" class="headerlink" title="研究结论"></a>研究结论</h2><p>北京应用样本中的跑步活动随时间和空间变化，起讫网络中也有不同尺度的连接结构。论文揭示的是已记录活动，不是设施导致跑步增加的因果证据，也不能替代无设备人群的需求调查。</p><h2 id="核心总结"><a href="#核心总结" class="headerlink" title="核心总结"></a>核心总结</h2><p>跑步地图不只是热门地点排名。一张地图适合回答哪里记录多；按时段拆分能说明何时需要空间；网格之间的连接则帮助区分就地活动和跨区活动。把三者并列，才更容易看出该在哪里、什么时候改进公共跑步环境。</p><h2 id="核心来源"><a href="#核心来源" class="headerlink" title="核心来源"></a>核心来源</h2><p><a href="https://doi.org/10.1016/j.cities.2025.106185">Cities 正式版</a>，165：106185。公开复用原图前应另核轨迹示例、底图和版权条款。</p><h2 id="作者介绍"><a href="#作者介绍" class="headerlink" title="作者介绍"></a>作者介绍</h2><p>Wei Yang、Chengsi Wu、Yiming Pan、Xuefeng Xie 和 Zongshun Tian 署名重庆大学相关学院，Yongchuan Zhang 署名重庆交通大学智慧城市学院。Wei Yang 为通讯作者。</p><h2 id="延伸思考"><a href="#延伸思考" class="headerlink" title="延伸思考"></a>延伸思考</h2><p><em>以下是 AI 基于论文结果所作的延伸，不属于原论文结论。</em></p><p>规划部门可把匿名分时汇总与人工观察结合，检查当期照明、道路穿越和公园开放时间。若只有应用记录，未被观测到的使用者尤其值得补调查。</p>]]></content>
-      
-      
+
+        <content type="html">&lt;style id=&quot;paper-figure-layout&quot;&gt;#articleContent img {display:block;margin:1.25rem auto;max-width:100%;height:auto;} .post-title {overflow-wrap:anywhere;}&lt;/style&gt;
+
+&lt;p&gt;Yang, W., Wu, C., Zhang, Y., Pan, Y., Xie, X. &amp;amp; Tian, Z. (2025). Deciphering spatiotemporal patterns and mobility network of outdoor jogging utilizing large-scale GPS trajectory data. &lt;em&gt;Cities&lt;/em&gt;, 165, 106185. &lt;a href=&quot;https://doi.org/10.1016/j.cities.2025.106185&quot;&gt;DOI&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;同一个公园，周三晚上和周日早晨需要的是同一张跑步地图吗？&quot;&gt;&lt;a href=&quot;#同一个公园，周三晚上和周日早晨需要的是同一张跑步地图吗？&quot; class=&quot;headerlink&quot; title=&quot;同一个公园，周三晚上和周日早晨需要的是同一张跑步地图吗？&quot;&gt;&lt;/a&gt;同一个公园，周三晚上和周日早晨需要的是同一张跑步地图吗？&lt;/h2&gt;&lt;p&gt;若只看一年的热力图，两处热门跑点可能同样亮。一处的跑者大多傍晚来，绕操场几圈回到入口；另一处周末早晨更忙，许多人沿绿道跑到下一个街区。对前一处，开放时段和照明很重要；对后一处，步道在哪里中断也值得关注。&lt;/p&gt;
+&lt;p&gt;北京这项研究把两个问题分开测量：一周里人们什么时候跑，以及一次跑步从哪里出发、最后在哪里结束。应用记录显示，工作日晚峰比早峰更高，周末早峰比工作日约晚一小时。把起终点按网格连起来，又能看见同地往返与跨区段跑步留下的不同格局。&lt;/p&gt;
+&lt;h2 id=&quot;从一次跑步记录，如何得到一周的节律？&quot;&gt;&lt;a href=&quot;#从一次跑步记录，如何得到一周的节律？&quot; class=&quot;headerlink&quot; title=&quot;从一次跑步记录，如何得到一周的节律？&quot;&gt;&lt;/a&gt;从一次跑步记录，如何得到一周的节律？&lt;/h2&gt;&lt;p&gt;研究使用 2015 年全年 35,796 名 Edooon 运动应用用户的匿名 GPS 记录。工作日约有 27.3 万次跑步，周末约 10.6 万次。全年工作日和周末的天数不同；比较一天内的节律，要看各日型的小时分布，不能仅凭两个全年总数认定哪天更爱运动。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-02/posts/53f7f8a8/fig4.png&quot; alt=&quot;图 4&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 4｜a 按星期和小时画出跑步量，可在工作日与周末之间比较两个峰出现的时间；b、c 分别按距离和时长分组；d 用网格显示记录的空间分布。上排回答何时跑，下方地图回答哪里记录多。&lt;/p&gt;
+&lt;p&gt;团队把城区划成 500 米见方的网格，把每个格子的活动按星期几、几点钟排成三维数组。张量分解（tensor factorization）在三个维度中寻找常常一起出现的变化，把许多网格的小时曲线概括成少数几种可叠加的模式。在这批记录中，得到三类小时模式、两类按日模式和五类空间模式。一个区域可以同时包含多种成分，也没有因此把用户划为固定的跑者类型。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-03/posts/53f7f8a8/fig7.png&quot; alt=&quot;图 7&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 7｜a 横轴是小时，b 横轴是星期几，纵轴均为分解得到的模式权重。曲线的峰表示相应模式在哪个时段最突出，不能把权重直接读成跑步人数。&lt;/p&gt;
+&lt;h2 id=&quot;绕回起点和跑向另一个街区，留下怎样不同的联系？&quot;&gt;&lt;a href=&quot;#绕回起点和跑向另一个街区，留下怎样不同的联系？&quot; class=&quot;headerlink&quot; title=&quot;绕回起点和跑向另一个街区，留下怎样不同的联系？&quot;&gt;&lt;/a&gt;绕回起点和跑向另一个街区，留下怎样不同的联系？&lt;/h2&gt;&lt;p&gt;第二步把每个网格作为节点。如果记录从 A 格出发、到 B 格结束，就为 A 到 B 的联系多算一次；起点和终点同格，就形成一条回到自身的边。这种记录可能来自绕圈，也可能是沿原路往返，甚至可能中途经过其他格子。因此，同格起讫能说明跑者回到了相近区域，不能用来判断路径的形状。&lt;/p&gt;
+&lt;p&gt;作者将同格与跨格的联系分别作图。大学、运动场等地点在同格往返图上很突出；有些公园既有大量同格往返，也与周边网格相连。这样看北京奥林匹克公园，它既是跑者回来结束活动的地方，也是较长跑步联系中的一站。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-01/posts/53f7f8a8/fig11.png&quot; alt=&quot;图 11&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 11｜a 表示起终点同格的联系，b 表示跨格联系。节点和边的强弱分别提示该处连接与跑步记录的集中程度。对照两图标出的奥林匹克公园，可以看到同一场地参与了两类活动；圆形的网络布局不表示实际道路走向。&lt;/p&gt;
+&lt;h2 id=&quot;高峰换了，哪些网格仍常被连在一起？&quot;&gt;&lt;a href=&quot;#高峰换了，哪些网格仍常被连在一起？&quot; class=&quot;headerlink&quot; title=&quot;高峰换了，哪些网格仍常被连在一起？&quot;&gt;&lt;/a&gt;高峰换了，哪些网格仍常被连在一起？&lt;/h2&gt;&lt;p&gt;把相互联系较密的网格归为同一组，可以比较早峰、晚峰和平峰的区域联系。论文发现，多处局部组团会随时段或工作日、周末而变化。两片区域在图中同色，表示它们在这个时段的样本里由较密的跑步联系连在一起；是否属于同一个街道，跑者之间是否相识，地图都没有提供证据。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://xiaoyue-hou.github.io/paper-figures-02/posts/53f7f8a8/fig13.png&quot; alt=&quot;图 13&quot;&gt;&lt;/p&gt;
+&lt;p&gt;图 13｜a–c 分别是早峰、晚峰和平峰，d、e 则比较工作日和周末。颜色区分各图中识别出的网络组团，可沿相同地理位置看组团范围是否变化。&lt;/p&gt;
+&lt;h2 id=&quot;研究结论&quot;&gt;&lt;a href=&quot;#研究结论&quot; class=&quot;headerlink&quot; title=&quot;研究结论&quot;&gt;&lt;/a&gt;研究结论&lt;/h2&gt;&lt;p&gt;北京应用样本中的跑步活动有稳定的日内节律，也有工作日与周末的时差。起终点网络进一步区分了本地往返和跨格联系，使同样热门的跑步地点呈现出不同的使用方式。用户自愿记录的活动并不覆盖所有跑者，2015 年的空间格局也不能直接当作今日需求。&lt;/p&gt;
+&lt;h2 id=&quot;核心总结&quot;&gt;&lt;a href=&quot;#核心总结&quot; class=&quot;headerlink&quot; title=&quot;核心总结&quot;&gt;&lt;/a&gt;核心总结&lt;/h2&gt;&lt;p&gt;研究从约 38 万次应用记录中提取小时、星期与网格的共同变化，又把每次跑步的起点和终点接成网络。前一步解释工作日晚峰与周末早峰为何值得分开看，后一步说明同一个热门公园可能兼有绕行场地和跨区连接点两种作用。规划问题如果涉及具体时段或路径衔接，仅看年度总热度就不够。&lt;/p&gt;
+&lt;h2 id=&quot;核心来源&quot;&gt;&lt;a href=&quot;#核心来源&quot; class=&quot;headerlink&quot; title=&quot;核心来源&quot;&gt;&lt;/a&gt;核心来源&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://doi.org/10.1016/j.cities.2025.106185&quot;&gt;Cities 原论文&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Edooon 运动应用用户分享的匿名 GPS 记录，用于计算跑步时段、距离和起讫网格。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;作者介绍&quot;&gt;&lt;a href=&quot;#作者介绍&quot; class=&quot;headerlink&quot; title=&quot;作者介绍&quot;&gt;&lt;/a&gt;作者介绍&lt;/h2&gt;&lt;p&gt;Wei Yang、Chengsi Wu、Yiming Pan 和 Zongshun Tian 署名重庆大学管理科学与房地产学院，Xuefeng Xie 署名重庆大学计算机学院，Yongchuan Zhang 署名重庆交通大学智慧城市学院。Wei Yang 为通讯作者。&lt;/p&gt;
+&lt;h2 id=&quot;延伸思考&quot;&gt;&lt;a href=&quot;#延伸思考&quot; class=&quot;headerlink&quot; title=&quot;延伸思考&quot;&gt;&lt;/a&gt;延伸思考&lt;/h2&gt;&lt;p&gt;&lt;em&gt;以下是 AI 基于论文结果所作的延伸，不属于原论文结论。&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;假如公园要用一笔经费改善夜跑，年度热门地点排名自然会把注意力引向园内最亮的几个格子。但如果晚间有许多跑步联系从园内通往附近住宅，跑者最在意的也许是出口外那一段没有连续照明的人行道。先区分在园内结束的跑步和跨区连接，再在晚峰时段听跑者说哪一段最不舒服，才能判断把灯装在哪里更贴近实际使用。&lt;/p&gt;
+</content>
+
+
       <categories>
-          
+
           <category> Paper </category>
-          
+
       </categories>
-      
-      
+
+
         <tags>
-            
+
             <tag> 城市空间 </tag>
-            
+
             <tag> 运动出行 </tag>
-            
+
         </tags>
-      
+
     </entry>
 <entry>
       <title>2025-Decoupling geographical constraints from human mobility</title>
