@@ -422,36 +422,56 @@
 
         <div class="card-content article-card-content">
             <div id="articleContent">
-<style id="city-literature-image-layout">
-#articleContent img {
-  display: block !important;
-  width: 100% !important;
-  max-width: 760px !important;
-  height: auto !important;
-  max-height: none !important;
-  margin: 24px auto !important;
-  float: none !important;
-  clear: both !important;
-  position: static !important;
-  zoom: 1 !important;
-  object-fit: contain;
-  box-sizing: border-box;
-}
-#articleContent table {
-  display: table !important;
-  width: 100% !important;
-  max-width: 100% !important;
+<style id="city-literature-article-style">
+:is(#articleContent, #write, .markdown-body) table {
+  display: table;
+  width: 100%;
+  max-width: 100%;
   table-layout: fixed;
+  border-collapse: collapse;
+  color: #34495e;
 }
-#articleContent th, #articleContent td {
+:is(#articleContent, #write, .markdown-body) table :is(th, td) {
+  border: 1px solid #dfe2e5;
+  padding: .5rem .65rem;
   overflow-wrap: anywhere;
   vertical-align: top;
 }
-#articleContent td img, #articleContent th img {
-  max-width: min(100%, 760px) !important;
+:is(#articleContent, #write, .markdown-body) table thead th {
+  background-color: #f2f2f2;
+}
+:is(#articleContent, #write, .markdown-body) table:has(.zotero-summary-card-label) :is(th, td):first-child {
+  width: 7rem;
+  padding-inline: .4rem;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+:is(#articleContent, #write, .markdown-body) table tbody td {
+  background-color: #fff;
+}
+:is(#articleContent, #write, .markdown-body) table tbody tr:nth-child(even) td {
+  background-color: #fafafa;
+}
+:is(#articleContent, #write, .markdown-body) img {
+  display: block;
+  width: auto !important;
+  max-width: min(100%, 640px) !important;
+  height: auto !important;
+  max-height: min(62vh, 480px);
+  margin: 1rem auto;
+  object-fit: contain;
+}
+:is(#articleContent, #write, .markdown-body) table img {
+  max-height: min(48vh, 380px);
 }
 @media (max-width: 600px) {
-  #articleContent img { margin: 18px auto !important; }
+  :is(#articleContent, #write, .markdown-body) table:has(.zotero-summary-card-label) :is(th, td):first-child {
+    width: 5.25rem;
+    font-size: .9rem;
+  }
+  :is(#articleContent, #write, .markdown-body) img {
+    max-height: min(55vh, 400px);
+  }
 }
 </style>
 
